@@ -3,9 +3,9 @@
   list:
     - name: 'Object2 的小窝'
       link: 'https://x0.fan'
-      thumbnail: 'https://workspace-zb-cdn.qianwen.com/3e7a0b7b542a4dd191a6f7b3421caad2%2Fo%2F1791676231769-c.png?auth_key=1823214900-0-0-e52d4169d0799398cad3f7d631f95271'
+      thumbnail: 'https://x0.fan/screen'
       avatar: 'https://weavatar.com/api/avatar/5ac0d5704a73d563c7da6265e6cc51d84ebb79ef1fab32673077b769c8ccc7c7'
-      description: Reborn from the ashes.
+      description: 一个什么都写点的博客
     - name: '松间照的博客'
       link: 'https://sojizh.gt.tc/'
       thumbnail: 'https://workspace-zb-cdn.qianwen.com/67ff91fd09524eecb5afa1015dc2a6b5%2Fo%2F1791676237475-c.png?auth_key=1823213760-0-0-43e2c530a677e2d6aa9d2b98e98c0e0c'
@@ -19,6 +19,7 @@
     - name: 'ArkBlog 方舟博客'
       link: 'https://arkblog.totalh.net/'
       thumbnail: 'https://i.imgs.ovh/2026/11/15/bb8aabdfc3a5fbe5e737f95c97429ad1.png'
+      avatar: 'https://avatar.moonshot.cn/avatar/d5o5jimmu6s7tat0tdqg/1794557613212989.png'
       description: '写点东西，放在自己的文件夹里'
     - name: '水水的小屋🏡'
       link: 'https://www.happycola.top/'
