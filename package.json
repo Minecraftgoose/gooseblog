@@ -2,7 +2,7 @@
   "name": "gooseblog-hexo",
   "version": "1.0.0",
   "private": true,
-  "description": "GooseBlog — 从 Cloudflare Pages SPA + Supabase 迁移到 Hexo 静态站（主题：hexo-theme-redefine）",
+  "description": "GooseBlog",
   "scripts": {
     "build": "hexo clean && hexo generate && npm run cache-bust",
     "clean": "hexo clean",
@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "hexo": "^8.1.2",
+    "hexo-server": "^3.0.0",
     "hexo-generator-index": "^4.0.0",
     "hexo-generator-archive": "^2.0.0",
     "hexo-generator-category": "^2.0.0",

@@ -70,6 +70,17 @@ export const updateScrollStyle = (ctx) => {
   ctx.prevScrollValue = scrollTop;
 };
 
+/**
+ * 首页背景的"滚动后变糊"改成"滚动后压暗"。
+ *
+ * 原实现每次滚动（20ms debounce）都在 rAF 里给整屏 fixed 背景写
+ * filter: blur(15px)。那是一张铺满视口、还带 scale-125 + will-change-transform
+ * 的合成层，实时高斯模糊要每帧重算，滚动时 GPU/CPU 直接拉满 —— 首页卡顿的主因之一。
+ *
+ * 现在只做两件事：
+ *   1. 只在跨越阈值的那一刻切换一次 class（CSS 用半透明遮罩做视觉近似，零模糊计算）
+ *   2. 状态没变就直接 return，连 classList 都不碰
+ */
 export const updateHomeBannerBlur = (ctx) => {
   if (!ctx?.homeBannerBackground_dom) {
     return;
@@ -77,15 +88,10 @@ export const updateHomeBannerBlur = (ctx) => {
 
   if (theme.home_banner.style === "fixed" && location.pathname === config.root) {
     const scrollY = window.scrollY || window.pageYOffset;
-    const blurValue = scrollY >= ctx.triggerViewHeight ? 15 : 0;
-
-    try {
-      requestAnimationFrame(() => {
-        ctx.homeBannerBackground_dom.style.filter = `blur(${blurValue}px)`;
-        ctx.homeBannerBackground_dom.style.webkitFilter = `blur(${blurValue}px)`;
-      });
-    } catch (error) {
-      console.error("Error updating banner blur:", error);
-    }
+    const dimmed = scrollY >= ctx.triggerViewHeight;
+    const el = ctx.homeBannerBackground_dom;
+    if (el.dataset.bannerDimmed === String(dimmed)) return;
+    el.dataset.bannerDimmed = String(dimmed);
+    el.classList.toggle("is-dimmed", dimmed);
   }
 };

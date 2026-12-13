@@ -12,10 +12,12 @@
  * 渲染策略：先把卡片画出来（域名 + 标识 + 链接文字），不等网络，卡片立刻可见；
  * 拿到数据再把缩略图和描述补上。代理挂了 / 站点没 og 图 → 保持初始样子，静默降级。
  *
- * ⚠️ 不要用 api.faviconkit.com 之类的第三方 favicon 服务：它们对没有 favicon 的
+ * ⚠️ 外站卡片图标走自己部署的 favicon 服务 https://favicon.cyann.top/
+ *    （/?url=example.com 或 /example.com，直接返回图标图片）。
+ *    不要用 api.faviconkit.com 之类的第三方 favicon 服务：它们对没有 favicon 的
  *    站点会返回一个默认的蓝色圆点，卡片上就顶着一个莫名的小蓝点。
- *    现在 favicon 由 Worker 从目标站自己的 <link rel="icon"> 解析；
- *    拿不到就画域名首字母标，纯 CSS，零网络，永远不会出现怪东西。
+ *    自家服务拿不到 → 退 Worker 从目标站 <link rel="icon"> 解析出的原图 →
+ *    还是拿不到就画域名首字母标，纯 CSS，零网络，永远不会出现怪东西。
  *
  * ⚠️ 自己站但索引里查不到的链接（/about/、/friends/、/archives/……）不要丢给代理。
  *    代理是给外站用的，让它回头抓自己站等于绕公网跑一圈回环，又慢又容易失败，
@@ -25,6 +27,9 @@
   var API = (window.__GOOSE_LINK_PREVIEW__ || '/api/link-preview').replace(/\/$/, '');
   var SELF = window.__GOOSE_SELF_LINKS__ || {};
   var SELF_FAVICON = '/images/avatar-256.webp';
+  // 自己部署的图标服务，比逐个去目标站解析 <link rel="icon"> 稳得多。
+  // 用法 /?url=example.com 或 /example.com，直接返回该网站的图标图片。
+  var FAVICON_API = 'https://favicon.cyann.top/';
   // ⚠️ 10s，原来 8s 不够：备胎函数冷启动 + 跨洋抓取的 worst case 会顶到 8s 线上，
   //    表现为"curl 单发总能通、页面上看就是没图"。函数是渐进渲染的，等久一点
   //    不影响阅读（卡片骨架一开始就画好了）。
@@ -77,6 +82,11 @@
   function hostOf(url) {
     var u = absUrl(url);
     return u ? u.hostname.replace(/^www\./, '') : '';
+  }
+
+  /** 自家图标服务地址。host 已去掉 www.，正好是服务要的形式 */
+  function faviconServiceUrl(host) {
+    return host ? FAVICON_API + '?url=' + encodeURIComponent(host) : '';
   }
 
   function isSelf(url) {
@@ -167,29 +177,42 @@
     return card;
   }
 
-  /** 把真实 favicon 换进去；加载失败就退回首字母标（不会出现空白或怪图标） */
-  function setFavicon(card, url) {
+  /**
+   * 把真实 favicon 换进去。
+   * 主地址失败（或 1x1 占位图）→ 试 fallbackUrl（Worker 解析出的原站 icon）
+   * → 还是不行就保持首字母标，不会出现空白或怪图标。
+   */
+  function setFavicon(card, url, fallbackUrl) {
     if (!url) return;
     var mark = card.querySelector('.goose-link-card-mark');
     if (!mark) return;
+    var onFallback = false;
     var img = new Image();
     img.className = 'goose-link-card-favicon';
     img.alt = '';
     img.loading = 'lazy';
     img.decoding = 'async';
     img.referrerPolicy = 'no-referrer';
+    function fallbackOrInitial() {
+      if (fallbackUrl && !onFallback) {
+        onFallback = true;
+        img.src = fallbackUrl;
+      }
+      /* 两次都挂 → 保持首字母标 */
+    }
     img.onload = function () {
       // 有些站 favicon 是 1x1 透明占位图，宽高为 1 就别显示
-      if (img.naturalWidth <= 1) return;
+      if (img.naturalWidth <= 1) { fallbackOrInitial(); return; }
       mark.replaceChildren(img);
       mark.classList.add('has-favicon');
     };
-    img.onerror = function () { /* 失败就保持首字母标 */ };
+    img.onerror = fallbackOrInitial;
     img.src = url;
   }
 
   function applyData(card, data) {
-    if (!data) return;
+    // 代理挂了也要走一遍：自家图标服务不依赖 /api/link-preview 的返回。
+    if (!data) data = {};
     var titleEl = card.querySelector('.goose-link-card-title');
     var descEl = card.querySelector('.goose-link-card-desc');
     var thumbEl = card.querySelector('.goose-link-card-thumb');
@@ -202,7 +225,16 @@
       descEl.textContent = desc;
       descEl.hidden = false;
     }
-    if (data.favicon) setFavicon(card, data.favicon);
+    // ⚠️ 用 isSelf(card.href) 判，不能靠 is-self 这个 class：
+    //    scan() 里是先 applyData() 后 classList.add('is-self') 的，
+    //    靠 class 判会让站内卡片先跑去问自家服务 ?url=blog.goose.cc.cd，
+    //    等于绕公网抓自己站，还把本地头像压成了 fallback。
+    if (isSelf(card.href)) {
+      setFavicon(card, data.favicon || SELF_FAVICON);
+    } else {
+      // 外站：优先自家图标服务，挂了再退 Worker 从目标站解析出的原 icon
+      setFavicon(card, faviconServiceUrl(hostOf(card.href)), data.favicon);
+    }
     if (data.image) {
       var img = new Image();
       img.className = 'goose-link-card-image';
@@ -332,7 +364,7 @@
     runQueue(cards.map(function (item) {
       return function () {
         return fetchPreview(item.url).then(function (data) {
-          applyData(item.card, data);
+          applyData(item.card, data || {});
         });
       };
     }));

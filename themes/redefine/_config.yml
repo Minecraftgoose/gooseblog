@@ -169,8 +169,13 @@ home_banner:
     typing_speed: 85      
     backing_speed: 45     
     starting_delay: 500
-    backing_delay: 1600    
-    loop: true
+    backing_delay: 1600
+    # 打字机已改成随机调度（source/js/plugins/typed.js）：
+    # 每轮从下面这些文案里随机抽 3~5 条、随机顺序打完，随机休息 8~18s 再抽一批。
+    # 不用 Typed 内置 loop（原来 10 条固定顺序无限循环，每 85ms 改一次 DOM，
+    # 页面开着就一直有活干）；也不会打完十条就彻底停住。
+    # 此项保留仅为兼容旧配置，实际循环由调度器接管。
+    loop: false
     smart_backspace: true
   text_color:
     light: "#fff"
@@ -449,6 +454,25 @@ inject:
         }
         @media (min-width: 1441px) {
           .home-banner-background::before { background-image: url("/images/background.webp"); }
+        }
+        /* 首页性能补丁：替代主题原来的 filter: blur(15px)。
+           整屏 fixed 背景做实时高斯模糊，滚动时每帧重算，GPU 直接拉满。
+           改成半透明遮罩，视觉上同样是"背景退到后面"，但零模糊计算，
+           只在跨越阈值时切一次 .is-dimmed（见 utils/scroll.js）。 */
+        .home-banner-background::after {
+          content: "";
+          position: absolute; inset: 0;
+          background: rgba(0, 0, 0, .28);
+          opacity: 0;
+          transition: opacity .25s ease;
+          pointer-events: none;
+        }
+        /* 跟随站点主题 class（用户在设置里切深浅色时 html 会挂 .dark），
+           不用 prefers-color-scheme —— 后者会和系统设置错开 */
+        html.dark .home-banner-background::after { background: rgba(0, 0, 0, .42); }
+        .home-banner-background.is-dimmed::after { opacity: 1; }
+        @media (prefers-reduced-motion: reduce) {
+          .home-banner-background::after { transition: none; }
         }
       </style>
   footer:

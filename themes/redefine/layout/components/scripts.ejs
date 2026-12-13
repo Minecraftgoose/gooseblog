@@ -18,12 +18,14 @@
   <%- renderJS('libs/Typed.min.js') %>
 <% } %>
 
+<%#
+  mermaid.min.js 有 2.5MB，原来全站每个页面都加载 —— 首页根本没有图表，
+  光是解析/编译这一坨就够风扇转一会儿。改成按需加载：
+  只在页面里真的出现 .mermaid 时才去取，见 /js/goose/mermaid-lazy.js。
+  首页、归档、标签页一律不下载；swup 换页进有图表的文章时再补。
+%>
 <% if (theme.plugins.mermaid.enable) { %>
-    <% if (theme.plugins.mermaid.version === '11.4.1') { %>
-        <%- renderJS('libs/mermaid.min.js') %>
-    <% } else { %>
-        <script src="https://cdn.jsdelivr.net/npm/mermaid@<%= theme.plugins.mermaid.version %>/dist/mermaid.min.js"></script>
-    <% } %>
+    <script src="<%- url_for('/js/goose/mermaid-lazy.js') %>"></script>
 <% } %>
 
 <% const pageData = getPageData(page); %>
@@ -32,7 +34,9 @@
     <%- renderJS('libs/minimasonry.min.js', { swupReload: true }) %>
 <% } %>
 
-<%- renderJS('libs/moment-with-locales.min.js', { swupReload: true }) %>
+<%# moment 是挂 window 上的全局库，加载一次就常驻；原来带 swupReload 让每次
+    换页都重新解析执行 366KB，纯浪费。只有说说页相对时间用到它。 %>
+<%- renderJS('libs/moment-with-locales.min.js') %>
 <% if (theme.articles.pangu_js) { %>
     <%- renderJS('libs/pangu.min.js') %>
 <% } %>

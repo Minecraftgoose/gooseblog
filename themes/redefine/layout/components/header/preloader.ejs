@@ -88,29 +88,43 @@
             textWrapper.appendChild(document.createTextNode(' ')); // Add space between words
         });
 
-        var animation = anime.timeline({ loop: true })
+        <%#
+          首页性能补丁：原版是 loop: true 的无限时间线 + 逐字母
+          filter: blur() 动画。字母一多就是每帧几十次 CSS filter 合成，
+          而且 preloader 隐藏后 anime 的 rAF 循环还在跑（display:none 不会
+          自动停），CPU 一直占着 —— 表现就是"打开首页风扇呼呼转"。
+          现在：去掉 loop、去掉 filter 动画，只留 translateY + opacity；
+          隐藏时显式 pause()，把 rAF 还回去。
+          尊重 prefers-reduced-motion 的用户，直接静态显示后隐藏。
+        %>
+        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var animation = null;
+
+        if (!reduceMotion) {
+          animation = anime.timeline({ loop: false })
             .add({
                 targets: '.ml13 .letter',
                 translateY: [20, 0],
                 translateZ: 0,
                 opacity: [0, 1],
-                filter: ['blur(5px)', 'blur(0px)'],
                 easing: "easeOutExpo",
-                duration: 1200,
+                duration: 900,
                 delay: (el, i) => 300 + 20 * i,
             })
             .add({
                 targets: '.ml13 .letter',
                 translateY: [0, -20],
                 opacity: [1, 0],
-                filter: ['blur(0px)', 'blur(5px)'],
                 easing: "easeInExpo",
-                duration: 1000,
+                duration: 800,
                 delay: (el, i) => 15 * i,
                 complete: function() {
                     hidePreloader();
                 }
-            }, '-=700');
+            }, '-=500');
+        } else {
+          hidePreloader();
+        }
 
 
         let themeStatus = JSON.parse(localStorage.getItem('REDEFINE-THEME-STATUS'))?.isDark;
@@ -134,11 +148,16 @@
         }
 
         window.addEventListener('load', function () {
-            setTimeout(hidePreloader, 5000); // Call hidePreloader after 5000 milliseconds if not already called by animation
+            // 资源就绪就收掉，不再死等 5 秒的动画时间线
+            setTimeout(hidePreloader, reduceMotion ? 0 : 800);
         });
 
         function hidePreloader() {
             var preloader = document.querySelector('.preloader');
+            if (!preloader || preloader.dataset.hidden === '1') return;
+            preloader.dataset.hidden = '1';
+            // ⚠️ 关键：停掉 anime 的 rAF，否则 display:none 之后循环仍在跑
+            if (animation && typeof animation.pause === 'function') animation.pause();
             preloader.style.opacity = '0';
             setTimeout(function () {
                 preloader.style.display = 'none';

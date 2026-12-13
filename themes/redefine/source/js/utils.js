@@ -22,13 +22,23 @@ const debounce = (func, delay) => {
   };
 };
 
+/**
+ * 原来每来一个 scroll 事件就同步跑一遍：
+ *   updateScrollStyle() 读 documentElement.scrollHeight（强制布局）
+ *   updateAutoHideTools() 读 body.scrollHeight（又一次强制布局）
+ * 然后写一堆 DOM —— 滚动时读写交替，典型 layout thrash。
+ * 现在用 rAF 把一帧内的多次 scroll 合成一次，且监听器 passive，
+ * 浏览器不必等 JS 就能继续合成滚动。
+ */
+let scrollFrame = 0;
 const handleScroll = () => {
-  if (!activeUtils) {
-    return;
-  }
-
-  activeUtils.updateScrollStyle();
-  activeUtils.updateAutoHideTools();
+  if (!activeUtils || scrollFrame) return;
+  scrollFrame = requestAnimationFrame(() => {
+    scrollFrame = 0;
+    if (!activeUtils) return;
+    activeUtils.updateScrollStyle();
+    activeUtils.updateAutoHideTools();
+  });
 };
 
 const handleHomeBannerBlur = () => {
@@ -45,9 +55,11 @@ const registerScrollHandlers = (signal) => {
   }
 
   didInitScroll = true;
-  window.addEventListener("scroll", handleScroll, { signal });
-  window.addEventListener("scroll", debounce(handleHomeBannerBlur, 20), {
+  window.addEventListener("scroll", handleScroll, { signal, passive: true });
+  // 只是切一个 class、且函数内部有状态判重，没必要 20ms 一次
+  window.addEventListener("scroll", debounce(handleHomeBannerBlur, 60), {
     signal,
+    passive: true,
   });
 };
 

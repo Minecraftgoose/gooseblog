@@ -1,6 +1,6 @@
 <div class="home-content-container">
     <ul class="home-article-list">
-        <% page.posts.forEach(post => { %>
+        <% page.posts.forEach((post, postIndex) => { %>
             <li class="home-article-item">
 
                 <% if (post.sticky) { %>
@@ -27,7 +27,13 @@
                 <% if (post.thumbnail !== false && (post.thumbnail || post.cover || post.banner)) { %>
                     <div id="home-article-thumbnail" class="home-article-thumbnail relative h-[150px] overflow-hidden rounded-t-large">
                         <a href="<%- url_for(post.path) %>">
-                            <img src="<%- url_for(articleThumbnail) %>" alt="<%= post.title %>" class="w-full h-full object-cover dark:brightness-75 transition-all" />
+                            <%# 首页性能补丁：原来 6 张封面全部随页面立即下载+解码，
+                                首屏只看得到 1～2 张。第一张 eager+高优先级，
+                                其余交给浏览器懒加载、异步解码。 %>
+                            <img src="<%- url_for(articleThumbnail) %>" alt="<%= post.title %>"
+                                 class="w-full h-full object-cover dark:brightness-75 transition-all"
+                                 <% if (postIndex === 0) { %>loading="eager" fetchpriority="high"<% } else { %>loading="lazy"<% } %>
+                                 decoding="async" />
                         </a>
                     </div>
                 <% } %>
