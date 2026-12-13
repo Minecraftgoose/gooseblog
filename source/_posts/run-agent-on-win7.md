@@ -57,7 +57,7 @@ npm install -g npm@latest
 
 ## 第三步，安装Vxkex兼容层
 
-不装OpenCode只装CodeBuddy的直接去第五步。
+不装OpenCode只装CodeBuddy的直接[第五步](https://blog.goose.cc.cd/posts/run-agent-on-win7/#%E7%AC%AC%E4%BA%94%E6%AD%A5%EF%BC%8C%E5%AE%89%E8%A3%85CodeBuddyCLI)。
 前往https://github.com/YuZhouRen86/VxKex-NEXT 安装兼容层。
 
 > 这里懒人直达：[下载链接](https://v4.gh-proxy.org/https://github.com/YuZhouRen86/VxKex-NEXT/releases/download/1.2.3.2466/KexSetup_Release_1_2_3_2466.exe)
