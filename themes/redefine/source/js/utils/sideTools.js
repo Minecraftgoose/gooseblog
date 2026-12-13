@@ -1,32 +1,38 @@
 import { getStyleStatus, updateStyleStatus } from "../state/styleStatus.js";
 
-export const updateAutoHideTools = () => {
+/**
+ * 首页滚动性能补丁：
+ * 原来每个 scroll 帧都读 document.body.scrollHeight（强制布局），
+ * 并且无条件对工具栏做 classList.add/remove。
+ * 现在尺寸由 utils.js 传缓存值进来，且只在状态翻转时才动 DOM。
+ */
+export const updateAutoHideTools = (metrics) => {
   const y = window.scrollY;
-  const height = document.body.scrollHeight;
-  const windowHeight = window.innerHeight;
+  const height = metrics?.docHeight ?? document.body.scrollHeight;
+  const windowHeight = metrics?.clientHeight ?? window.innerHeight;
   const toolList = document.getElementsByClassName("right-side-tools-container");
   const aplayer = document.getElementById("aplayer");
 
+  let shouldHide;
+  if (y <= 100 && location.pathname === config.root) {
+    shouldHide = true;
+  } else if (y + windowHeight >= height - 20) {
+    shouldHide = true;
+  } else {
+    shouldHide = false;
+  }
+
+  const state = String(shouldHide);
   for (let i = 0; i < toolList.length; i++) {
     const tools = toolList[i];
-    if (y <= 100) {
-      if (location.pathname === config.root) {
-        tools.classList.add("hide");
-        if (aplayer !== null) {
-          aplayer.classList.add("hide");
-        }
-      }
-    } else if (y + windowHeight >= height - 20) {
-      tools.classList.add("hide");
-      if (aplayer !== null) {
-        aplayer.classList.add("hide");
-      }
-    } else {
-      tools.classList.remove("hide");
-      if (aplayer !== null) {
-        aplayer.classList.remove("hide");
-      }
+    if (tools.dataset.toolsHidden !== state) {
+      tools.dataset.toolsHidden = state;
+      tools.classList.toggle("hide", shouldHide);
     }
+  }
+  if (aplayer !== null && aplayer.dataset.toolsHidden !== state) {
+    aplayer.dataset.toolsHidden = state;
+    aplayer.classList.toggle("hide", shouldHide);
   }
 };
 

@@ -381,7 +381,23 @@
       pending = setTimeout(function () { pending = null; scan(); }, 120);
     };
     if (window.MutationObserver) {
-      var mo = new MutationObserver(schedule);
+      // 首页滚动性能补丁：原来任何 DOM 变动（懒加载图片塞 <img>、swup 换页）
+      // 都会触发一次全量 scan()，首页有 6 个 .markdown-body 摘要，每次都要
+      // querySelectorAll('a[href]') 扫一遍。只在新增节点里真的含链接 /
+      //  markdown-body 时才扫，图片插入直接忽略。
+      var mo = new MutationObserver(function (records) {
+        var relevant = records.some(function (r) {
+          var nodes = r.addedNodes;
+          for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i];
+            if (n.nodeType !== 1) continue;
+            if (n.matches && n.matches('a, .markdown-body')) return true;
+            if (n.querySelector && n.querySelector('a, .markdown-body')) return true;
+          }
+          return false;
+        });
+        if (relevant) schedule();
+      });
       mo.observe(root, { childList: true, subtree: true });
     }
     if (window.swup && window.swup.hooks) {

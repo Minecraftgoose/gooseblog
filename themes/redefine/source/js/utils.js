@@ -1,4 +1,8 @@
-import { updateScrollStyle, updateHomeBannerBlur } from "./utils/scroll.js";
+import {
+  updateScrollStyle,
+  updateHomeBannerBlur,
+  refreshScrollMetrics,
+} from "./utils/scroll.js";
 import {
   initFontSizeAdjust,
   initGoComment,
@@ -88,13 +92,20 @@ export const initUtilsPage = ({ signal } = {}) => {
     isHasScrollPercent: theme.global.scroll_progress.percentage === true,
   };
 
+  // 页面尺寸在换页时读一次，滚动帧里复用缓存（见 utils/scroll.js）
+  refreshScrollMetrics(context);
+  const metrics = () => ({
+    docHeight: context.cachedDocHeight,
+    clientHeight: context.cachedClientHeight,
+  });
+
   activeUtils = {
     updateScrollStyle: () => updateScrollStyle(context),
-    updateAutoHideTools,
+    updateAutoHideTools: () => updateAutoHideTools(metrics()),
     updateHomeBannerBlur: () => updateHomeBannerBlur(context),
   };
 
-  updateAutoHideTools();
+  updateAutoHideTools(metrics());
 
   initToolsListToggle(context, signal);
   initFontSizeAdjust(context, signal);

@@ -21,13 +21,45 @@
     .home-article-sticky-label {
         backdrop-filter: none !important;
     }
-    .home-banner-background {
-        filter: blur(15px);
+
+    <%#
+      ⚠️ 首页滚动卡顿的元凶（第 2 页及以后走这个模板）：
+      原来这里是 `.home-banner-background { filter: blur(15px); }`，
+      一张 position:fixed、铺满视口、还带 scale-125 + will-change-transform 的
+      大图常驻 15px 高斯模糊。滚动时浏览器每帧都要对整屏纹理重算模糊 + 重新合成，
+      GPU/CPU 直接拉满。改成半透明遮罩，视觉同样是「背景退到后面」，零模糊计算。
+      与首页第一屏（inject.head 的 ::after 规则）保持同一套视觉。
+    %>
+    .home-banner-background::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, .32);
+        /* 第 2 页起是常驻压暗（原来就是常驻 blur(15px)），
+           要盖过 inject.head 里给首屏写的 opacity: 0 / 滚动才置 1 */
+        opacity: 1 !important;
+        pointer-events: none;
+    }
+    html.dark .home-banner-background::after { background: rgba(0, 0, 0, .46); }
+
+    /* 滚动性能：清掉首页常驻的毛玻璃与多余合成层 */
+    .navbar-container {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        background: var(--background-color) !important;
+    }
+    .home-banner-background,
+    .home-banner-container {
+        will-change: auto !important;
+        transform: none !important;
+    }
+    .home-article-item {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 420px;
     }
 </style>
 
-<div class="home-banner-background transition-fade fixed top-0 left-0 w-screen h-screen scale-125 sm:scale-110 box-border will-change-transform bg-cover">
+<div class="home-banner-background transition-fade fixed top-0 left-0 w-screen h-screen box-border bg-cover">
     <img src="<%- url_for(theme.home_banner.image.light) %>" alt="home-banner-background" class="w-full h-full object-cover dark:hidden">
     <img src="<%- url_for(theme.home_banner.image.dark) %>" alt="home-banner-background" class="w-full h-full object-cover hidden dark:block">
 </div>
-

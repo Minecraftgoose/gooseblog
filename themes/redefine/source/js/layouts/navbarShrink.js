@@ -4,15 +4,33 @@ const navbarState = {
 };
 
 let didInit = false;
+let scrollFrame = 0;
 
-const handleScroll = () => {
+/**
+ * 首页滚动性能补丁：
+ * 原来每来一个 scroll 事件就同步读 documentElement.scrollTop（强制布局）
+ * 并 toggle body 上的 class（class 一变，全页后代样式重算）。
+ * 现在 rAF 把一帧内的多次 scroll 合成一次，且只在状态真正翻转时改 DOM。
+ */
+const applyNavbarShrink = () => {
   if (navbarState.isNavigating) {
     return;
   }
 
   const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
   const shouldShrink = scrollTop > navbarState.navbarHeight;
+  const state = String(shouldShrink);
+  if (document.body.dataset.navbarShrink === state) return;
+  document.body.dataset.navbarShrink = state;
   document.body.classList.toggle("navbar-shrink", shouldShrink);
+};
+
+const handleScroll = () => {
+  if (scrollFrame) return;
+  scrollFrame = requestAnimationFrame(() => {
+    scrollFrame = 0;
+    applyNavbarShrink();
+  });
 };
 
 const handleSubmenuToggle = (event) => {
@@ -99,7 +117,7 @@ const registerGlobalHandlers = (signal) => {
 
   didInit = true;
   if (signal) {
-    window.addEventListener("scroll", handleScroll, { signal });
+    window.addEventListener("scroll", handleScroll, { signal, passive: true });
     document.addEventListener(
       "click",
       (event) => {
@@ -114,7 +132,7 @@ const registerGlobalHandlers = (signal) => {
       { signal },
     );
   } else {
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     document.addEventListener("click", (event) => {
       if (handleSubmenuToggle(event)) {
         return;
@@ -146,13 +164,15 @@ export const navbarShrink = {
     }
 
     navbarState.navbarHeight = this.navbarDom.getBoundingClientRect().height;
-    handleScroll();
+    delete document.body.dataset.navbarShrink; // 强制按新高度重算一次
+    applyNavbarShrink();
   },
 
   setNavigating(isNavigating) {
     navbarState.isNavigating = isNavigating;
     if (isNavigating) {
       document.body.classList.remove("navbar-shrink");
+      delete document.body.dataset.navbarShrink;
     }
   },
 };

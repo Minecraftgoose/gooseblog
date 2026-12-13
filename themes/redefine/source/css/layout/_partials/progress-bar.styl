@@ -10,12 +10,17 @@
             position absolute
             top 0
             left 0
-            width 0
+            // 首页滚动性能补丁：原来 JS 每帧写 width，配合 width transition
+            // 永远追不上、持续触发布局重绘。改成 100% 宽 + scaleX，
+            // 由 utils/scroll.js 写 transform，纯合成层，零 layout。
+            width 100%
+            transform scaleX(0)
+            transform-origin left center
             height $scroll-progress-bar-height
             visibility hidden
             z-index $z-index-7
             background var(--primary-color)
-            transition-t('width, opacity', '0, 0', '0.1, 0.1', 'ease, ease')
+            transition transform 0.1s ease-out, opacity 0.1s ease-out
 
             &.hide
                 display none !important

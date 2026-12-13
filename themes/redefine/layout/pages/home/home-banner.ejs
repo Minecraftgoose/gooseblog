@@ -25,8 +25,39 @@
         .home-article-sticky-label {
             backdrop-filter: none !important;
         }
+
+        <%#
+          ⚠️ 首页「尤其滚动卡」的核心：常驻毛玻璃 + 全屏合成层
+          · navbar 的 backdrop-filter: blur(10px)：滚动时每帧重新采样背后的
+            fixed 背景与半透明卡片，做一次全宽高斯模糊；
+          · 社交栏 / 下滑按钮的 Tailwind backdrop-blur-lg 同理；
+          · .home-banner-container 和 .home-banner-background 都带
+            will-change: transform，再叠 scale-125 → 两层 125% 视口的合成层。
+          原来靠 scale 放大来配合 blur(15px) 遮边缘，blur 已换成遮罩，
+          scale 就不再需要了。这里全部清掉，视觉几乎不变，但滚动变成纯合成。
+        %>
+        .navbar-container {
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
+            background: var(--background-color) !important;
+        }
+        .home-banner-container .social-contacts,
+        .home-banner-container [onclick="scrollToMain()"] {
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
+        }
+        .home-banner-background,
+        .home-banner-container {
+            will-change: auto !important;
+            transform: none !important;
+        }
+        /* 屏幕外的卡片跳过布局/绘制，首页 6 张长摘要收益明显 */
+        .home-article-item {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 420px;
+        }
     </style>
-    <div class="home-banner-background transition-fade fixed top-0 left-0 w-screen h-screen scale-125 sm:scale-110 box-border will-change-transform bg-cover">
+    <div class="home-banner-background transition-fade fixed top-0 left-0 w-screen h-screen box-border bg-cover">
         <img src="<%- url_for(theme.home_banner.image.light) %>" alt="home-banner-background" class="w-full h-full object-cover dark:hidden">
         <img src="<%- url_for(theme.home_banner.image.dark) %>" alt="home-banner-background" class="w-full h-full object-cover hidden dark:block">
     </div>
@@ -34,7 +65,7 @@
 
 <div class="home-banner-container flex justify-center items-center transition-fade relative">
     <% if (theme.home_banner.style !== "fixed") {%>
-    <div class="home-banner-background transition-fade absolute top-0 left-0 w-screen h-screen scale-125 sm:scale-110 box-border will-change-transform bg-cover">
+    <div class="home-banner-background transition-fade absolute top-0 left-0 w-screen h-screen box-border bg-cover">
         <img src="<%- url_for(theme.home_banner.image.light) %>" alt="home-banner-background" class="w-full h-full object-cover dark:hidden">
         <img src="<%- url_for(theme.home_banner.image.dark) %>" alt="home-banner-background" class="w-full h-full object-cover hidden dark:block">
     </div>

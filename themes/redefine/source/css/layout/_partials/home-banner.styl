@@ -10,7 +10,8 @@ $home-banner-icon-size = 1.6rem
 
 .home-banner-background
   //background var(--home-banner-img) center center / cover no-repeat
-  transition filter 0.3s ease
+  // 首页滚动性能补丁：实时 filter: blur() 已全部换成半透明遮罩，
+  // 这里不再需要 filter 过渡（保留会让浏览器盯着这个属性等变化）。
 
 .home-banner-container
   font-family 'Chillax-Variable', 'Geist Variable', $chinese-font-family, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif
