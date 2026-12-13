@@ -1,7 +1,7 @@
 ---
 title: '在Windows7上跑Agent'
 date: '2026-12-13 14:17:42'
-updated: '2026-12-13 14:17:42'
+updated: '2026-12-13 15:35:36'
 tags:
   - 'Windows'
   - 'Windows7'
@@ -10,8 +10,8 @@ tags:
   - 'CodeBuddy'
 categories:
   - '软件'
-cover: 'https://bee-reg-ab.imagency.cn/mr/202612/13/6b1e46bb81257.png'
-og_image: 'https://bee-reg-ab.imagency.cn/mr/202612/13/6b1e46bb81257.png'
+cover: 'https://img.goose.cc.cd/i/cb1aeae62ebfd30e61d5969aa8ae0524.png'
+og_image: 'https://img.goose.cc.cd/i/cb1aeae62ebfd30e61d5969aa8ae0524.png'
 excerpt: '在win7上跑Agent'
 description: '在win7上跑OpenCode和CodeBuddy'
 sticky: true
