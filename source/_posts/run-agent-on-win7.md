@@ -92,14 +92,14 @@ npm install -g @tencent-ai/codebuddy-code
 在浏览器中打开：http://127.0.0.1:60713/
 就可以看见CodeBuddy的界面了，跟着它登录即可
 
-## 第五步，安装OpenCode-desktop
+## 第六步，安装OpenCode-desktop
 
 依旧直达链接：https://opencode.ai/update/api/latest/desktop/opencode/opencode-desktop-win-x64.exe
 
 安装好后找到OpenCode所在位置
 > 直达：C:\Users\Administrator\AppData\Local\Programs\ai.opencode.desktop
 
-然后给所有`.exe`文件开启VxKex
+然后把所有你能看见的`.exe`文件开启VxKex
 
 ![开启Vxkex](https://bee-reg-ab.imagency.cn/mr/202612/13/6b1e45afe3c3e.png)
 
