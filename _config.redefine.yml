@@ -474,6 +474,73 @@ inject:
         @media (prefers-reduced-motion: reduce) {
           .home-banner-background::after { transition: none; }
         }
+
+        /* ==================================================================
+           Firefox / r3dfox 专属降级（@-moz-document 只在 Firefox 生效，
+           Chromium 会整块忽略，Edge 的视觉与性能完全不受影响）
+
+           r3dfox 这类为旧系统编译的分支通常没有 WebRender / GPU 合成，
+           走 CPU 软件合成。Chromium 里几乎免费的层，在软件合成下是：
+           「每帧整屏 alpha 混合 + 阴影重绘」。首页恰好把这些叠满了：
+             · 全屏 position:fixed 背景图（::before）+ 遮罩（::after）
+             · 盖在它上面的一堆 80% 不透明卡片 / 侧栏 / 页脚 / 分页器
+             · 圆角大阴影、无限 CSS 动画（fa-beat、APlayer rotate、odometer）
+           软件合成下没有独立合成层，任何无限动画都会拖着整帧重绘 ——
+           这就解释了「Edge 顺滑、Firefox 尤其滚动卡、风扇呼呼转」，
+           也解释了为什么只关 backdrop-filter / content-visibility /
+           transition / 字体那四条没用：它们都不是每帧混合面积的主体。
+           ================================================================== */
+        @-moz-document url-prefix() {
+          /* 1. 背景图保留并固定（fixed），不随文档滚走。
+               之前试过 absolute：不卡，但一往下滚背景就跟着滚没了，观感不对。
+               现在敢用 fixed，是因为下面第 2/3 条已经把盖在背景上的东西
+               全改成实色不透明、去掉阴影与无限动画 —— 软件合成下每帧
+               alpha 混合的主体没了，fixed 层不再需要反复重算整屏。
+               再省掉 ::after 那层全屏半透明遮罩，只剩 ::before 一张图，
+               全屏混合次数从 3 层降到 1 层。 */
+          .home-banner-background {
+            display: block !important;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+          }
+          .home-banner-background::after { display: none !important; }
+          html, body {
+            background: var(--background-color) !important;
+          }
+          /* 不要给 .home-banner-container 实色：模板自己的
+             `background: none !important` 要生效，才能透出背景图 */
+
+          /* 2. 半透明改实色、去阴影：避免每帧 alpha 混合与大阴影重绘 */
+          .home-article-item,
+          .sidebar-links,
+          .sidebar-content,
+          a.page-number,
+          a.extend,
+          .right-bottom-tools,
+          footer.footer,
+          .site-info,
+          .home-article-sticky-label {
+            background-color: var(--background-color) !important;
+            box-shadow: none !important;
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
+          }
+          .site-info,
+          .home-article-sticky-label {
+            background-color: var(--third-background-color) !important;
+          }
+
+          /* 3. 软件合成下无限动画 = 每帧全屏重绘，全部停掉 */
+          *, *::before, *::after {
+            animation: none !important;
+            transition: none !important;
+            will-change: auto !important;
+          }
+
+          /* 4. Firefox 上滚动进出视口会反复触发布局，关掉 */
+          .home-article-item { content-visibility: visible !important; }
+        }
       </style>
   footer:
     - |
