@@ -2,7 +2,7 @@ name: Deploy GooseBlog (Hexo)
 
 on:
   push:
-    # main / production → 生产环境（更新 blog.goose.cc.cd）
+    # main / production → 生产环境（更新 blog.goose.gs.cn）
     # 其他分支 → Preview
     branches: [main, production, master]
   workflow_dispatch:
@@ -174,7 +174,7 @@ jobs:
             echo "### 链接预览 Worker 部署完成 ✅"
             echo ""
             echo "- Worker: \`gooseblog-link-preview\`"
-            echo "- 路由: \`blog.goose.cc.cd/api/link-preview*\`"
+            echo "- 路由: \`blog.goose.gs.cn/api/link-preview*\`"
             echo "- 作用: 抓外链 og:图，渲染文章里的链接卡片"
             echo "- 依赖: 无（不连数据库、不需要任何 Secret 之外的配置）"
           } >> "$GITHUB_STEP_SUMMARY"

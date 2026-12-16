@@ -7,8 +7,8 @@ tags:
   - '文档'
 categories:
   - '项目'
-cover: 'https://img.goose.cc.cd/i/d712485cd56be9505fa0b146697885f3.png'
-og_image: 'https://img.goose.cc.cd/i/d712485cd56be9505fa0b146697885f3.png'
+cover: 'https://img.goose.gs.cn/i/d712485cd56be9505fa0b146697885f3.png'
+og_image: 'https://img.goose.gs.cn/i/d712485cd56be9505fa0b146697885f3.png'
 excerpt: 'GooseHost 命令行工具完整使用指南——部署、管理、下载、更新，全在终端搞定。'
 description: 'GooseHost 命令行工具完整使用指南——部署、管理、下载、更新，全在终端搞定。'
 slug: goosehost-cli
@@ -128,7 +128,7 @@ goosehost deploy ./index.html
 
 ```
 部署成功！
-  访问地址: https://page.goose.cc.cd/s/my-site
+  访问地址: https://page.goose.gs.cn/s/my-site
   网站名称: my-site
 ```
 

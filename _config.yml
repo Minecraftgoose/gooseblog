@@ -8,7 +8,7 @@ language: zh-CN
 timezone: Asia/Shanghai
 
 # URL
-url: https://blog.goose.cc.cd
+url: https://blog.goose.gs.cn
 root: /
 permalink: posts/:slug/
 permalink_defaults:

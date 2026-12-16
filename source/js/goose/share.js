@@ -13,7 +13,7 @@
  */
 (function () {
   var AVATAR = '/images/avatar.webp';
-  var SITE = 'blog.goose.cc.cd';
+  var SITE = 'blog.goose.gs.cn';
   // 文章既没封面、og 图也没配时的最终兜底
   var DEFAULT_COVER = '/images/og.webp';
   // 主题 lazyload 过滤器给正文图片塞的占位图（after_post_render 里写死的）

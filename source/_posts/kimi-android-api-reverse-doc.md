@@ -7,8 +7,8 @@ tags:
   - 'Kimi'
 categories:
   - '项目'
-cover: 'https://img.goose.cc.cd/i/3802a42da9383f9e94e7f145c176b985.webp'
-og_image: 'https://img.goose.cc.cd/i/3802a42da9383f9e94e7f145c176b985.webp'
+cover: 'https://img.goose.gs.cn/i/3802a42da9383f9e94e7f145c176b985.webp'
+og_image: 'https://img.goose.gs.cn/i/3802a42da9383f9e94e7f145c176b985.webp'
 excerpt: 'Kimi Android 3.1.0 客户端 260 个接口的完整逆向文档，含请求头、字段、示例与 protobuf 消息定义'
 description: '69 个 Connect-RPC 服务、260 个接口逐条列出用途、请求/返回字段、调用示例与解析说明，并附 909 条 protobuf 消息、158 个枚举与流式帧结构。'
 slug: kimi-android-api-reverse-doc

@@ -227,7 +227,7 @@
     }
     // ⚠️ 用 isSelf(card.href) 判，不能靠 is-self 这个 class：
     //    scan() 里是先 applyData() 后 classList.add('is-self') 的，
-    //    靠 class 判会让站内卡片先跑去问自家服务 ?url=blog.goose.cc.cd，
+    //    靠 class 判会让站内卡片先跑去问自家服务 ?url=blog.goose.gs.cn，
     //    等于绕公网抓自己站，还把本地头像压成了 fallback。
     if (isSelf(card.href)) {
       setFavicon(card, data.favicon || SELF_FAVICON);

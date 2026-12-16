@@ -6,8 +6,8 @@ tags:
   - '吐槽'
 categories:
   - '随笔'
-cover: 'https://img.goose.cc.cd/i/bad5bf53288a8b1b2dd96df214a515ab.webp'
-og_image: 'https://img.goose.cc.cd/i/bad5bf53288a8b1b2dd96df214a515ab.webp'
+cover: 'https://img.goose.gs.cn/i/bad5bf53288a8b1b2dd96df214a515ab.webp'
+og_image: 'https://img.goose.gs.cn/i/bad5bf53288a8b1b2dd96df214a515ab.webp'
 excerpt: '看着松间照的博客想吐槽两句'
 description: '看着松间照的博客想吐槽两句'
 sticky: false

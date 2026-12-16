@@ -6,8 +6,8 @@ tags:
   - GooseHyperGlass
 categories:
   - '项目'
-cover: 'https://img.goose.cc.cd/i/410603bd373d8edea16079cd84e0a6bd.png'
-og_image: 'https://img.goose.cc.cd/i/410603bd373d8edea16079cd84e0a6bd.png'
+cover: 'https://img.goose.gs.cn/i/410603bd373d8edea16079cd84e0a6bd.png'
+og_image: 'https://img.goose.gs.cn/i/410603bd373d8edea16079cd84e0a6bd.png'
 excerpt: '绷不住了哈哈哈'
 description: '绷不住了哈哈哈'
 slug: hyper-glass-hahaha

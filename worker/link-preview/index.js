@@ -268,7 +268,7 @@ function originOf(request) {
   //    浏览器把响应全拦掉 —— 页面上"所有链接卡片都是空的"，
   //    而备胎自己的 Netlify Function 从头到尾一次都没被调用过。
   const allow = [
-    'https://blog.goose.cc.cd',
+    'https://blog.goose.gs.cn',
     'https://blog.cyann.top', // 备胎（Netlify 自定义域名）
     'http://localhost:4000'
   ];

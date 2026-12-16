@@ -12,9 +12,9 @@
       avatar: 'https://avatar.moonshot.cn/avatar/cuhh0haav1f3eq4qpnq0/1779455717631153.png'
       description: '写字的 · 想事的 · 偶尔熬夜改稿的'
     - name: GooseHost
-      link: 'https://host.goose.cc.cd/'
+      link: 'https://host.goose.gs.cn/'
       thumbnail: 'https://workspace-zb-cdn.qianwen.com/49027911be7e4e33a84fbb43682bc876%2Fo%2F1791676223875-c.png?auth_key=1823216040-0-0-5a5a211c5e600c1529c2397134783145'
-      avatar: 'https://host.goose.cc.cd/icons/icon-192x192.png'
+      avatar: 'https://host.goose.gs.cn/icons/icon-192x192.png'
       description: '静态网站托管'
     - name: 'ArkBlog 方舟博客'
       link: 'https://arkblog.totalh.net/'
@@ -32,9 +32,9 @@
       avatar: https://www.yumeharu.top/images/face.png_compressed.webp       
       thumbnail: https://www.yumeharu.top/images/screenshot_compressed.webp 
     - name: GooseHyperGlass
-      link: 'https://glass.goose.cc.cd/'
+      link: 'https://glass.goose.gs.cn/'
       thumbnail: 'https://workspace-zb-cdn.qianwen.com/508aa4c427a74a4abff7459f03d29718%2Fo%2F1791647697679-c.png?auth_key=1823184240-0-0-e773d37b9186e3b32facf9de9bc4e759'
-      avatar: 'https://blog.goose.cc.cd/images/avatar.webp'
+      avatar: 'https://blog.goose.gs.cn/images/avatar.webp'
       description: '用CDN让你的网页也拥有液态玻璃！--glas组件库'
     - name: 长月博客
       link: 'https://www.longmoon.top/'

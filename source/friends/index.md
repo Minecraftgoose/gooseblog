@@ -11,9 +11,9 @@ comment: false
 
 ```yml
     name: 'GooseBlog'
-      link: 'https://blog.goose.cc.cd/'
-      thumbnail: 'https://blog.goose.cc.cd/images/og.webp'
-      avatar: 'https://blog.goose.cc.cd/avatar.webp'
+      link: 'https://blog.goose.gs.cn/'
+      thumbnail: 'https://blog.goose.gs.cn/images/og.webp'
+      avatar: 'https://blog.goose.gs.cn/avatar.webp'
       description: '鹅滴博客嘎嘎'
 ```
 

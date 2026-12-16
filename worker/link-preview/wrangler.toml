@@ -30,6 +30,6 @@ workers_dev = false
 #   3) 把新地址填进 themes/redefine/_config.yml 的 inject.head 里的
 #      window.__GOOSE_LINK_PREVIEW__
 [[routes]]
-pattern = "blog.goose.cc.cd/api/link-preview*"
+pattern = "blog.goose.gs.cn/api/link-preview*"
 custom_domain = false        # 只接管这个路径，不是整域名
-zone_name = "goose.cc.cd"
+zone_name = "goose.gs.cn"

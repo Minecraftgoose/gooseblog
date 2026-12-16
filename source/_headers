@@ -114,7 +114,7 @@
 # 站内 HTML 引用带指纹，换图立刻生效；抓取器那侧 30 天刷新一次，够用。
 /images/*
   Cache-Control: public, max-age=2592000, immutable
-# 根目录头像副本：别处的友链还在引用 https://blog.goose.cc.cd/avatar.webp，
+# 根目录头像副本：别处的友链还在引用 https://blog.goose.gs.cn/avatar.webp，
 # 这个文件要一直保留（实体文件，不走重定向，避免对端不跟随 301）。
 /avatar.webp
   Cache-Control: public, max-age=2592000, immutable

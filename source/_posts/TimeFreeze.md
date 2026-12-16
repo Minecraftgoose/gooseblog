@@ -6,8 +6,8 @@ tags:
   - '文档'
 categories:
   - '折腾'
-cover: 'https://img.goose.cc.cd/i/ae4a4cfd534a2fbd63788dd79e943e84.png'
-og_image: 'https://img.goose.cc.cd/i/ae4a4cfd534a2fbd63788dd79e943e84.png'
+cover: 'https://img.goose.gs.cn/i/ae4a4cfd534a2fbd63788dd79e943e84.png'
+og_image: 'https://img.goose.gs.cn/i/ae4a4cfd534a2fbd63788dd79e943e84.png'
 excerpt: '无人时自动冻结 Minecraft 服务器的时间与天气'
 description: '无人时自动冻结 Minecraft 服务器的时间与天气'
 slug: TimeFreeze

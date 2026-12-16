@@ -6,8 +6,8 @@ tags:
   - '教程'
 categories:
   - '文档'
-cover: 'https://img.goose.cc.cd/i/bc58a6084469605e7bc75cce83565067.webp'
-og_image: 'https://img.goose.cc.cd/i/bc58a6084469605e7bc75cce83565067.webp'
+cover: 'https://img.goose.gs.cn/i/bc58a6084469605e7bc75cce83565067.webp'
+og_image: 'https://img.goose.gs.cn/i/bc58a6084469605e7bc75cce83565067.webp'
 excerpt: '通过油猴脚本在浏览器中为 Kimi 上传 GIF 动态头像，脚本读取本地登录 token 并调用 Kimi 头像接口；附 Android、iOS、Windows/macOS 安装方法与偷懒 Python 上传方案。'
 description: '本文介绍如何用油猴脚本为 Kimi 设置动态头像：从 localStorage 读取 access_token，在页面添加“设置头像”按钮，选择 GIF 后调用 Kimi 头像接口上传；包含 Android VIA、iOS Stay/Userscripts、桌面 Tampermonkey 配置、脚本代码、常见错误处理、Python 一键上传方法和 access_token 获取步骤。'
 sticky: false
@@ -249,8 +249,8 @@ if __name__ == "__main__":
 
 哎呀，忘了教你们怎么获取`access_token`了。。。
 
-![按下F12，打开开发者工具](https://img.goose.cc.cd/i/433fcfa23c4c848cb95e33e90c423eed.webp)
-![选择应用程序](https://img.goose.cc.cd/i/63ee2c3f1e21c21df4fe546017590d9e.webp)
-![找到名为本地储存的东西](https://img.goose.cc.cd/i/1b76b02119de82117ac6c6965913cc01.webp)
+![按下F12，打开开发者工具](https://img.goose.gs.cn/i/433fcfa23c4c848cb95e33e90c423eed.webp)
+![选择应用程序](https://img.goose.gs.cn/i/63ee2c3f1e21c21df4fe546017590d9e.webp)
+![找到名为本地储存的东西](https://img.goose.gs.cn/i/1b76b02119de82117ac6c6965913cc01.webp)
 ![在右侧的列表中找到access_token](https://free.boltp.com/2026/11/02/6ae890b89b0e9.webp)
 ![复制](https://free.boltp.com/2026/11/02/6ae890b8c446a.webp)

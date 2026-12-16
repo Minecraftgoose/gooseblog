@@ -6,8 +6,8 @@ tags:
   - GitHub
 categories:
   - '随笔'
-cover: 'https://img.goose.cc.cd/i/b21fffebe9622a2056295af9620b293d.png'
-og_image: 'https://img.goose.cc.cd/i/b21fffebe9622a2056295af9620b293d.png'
+cover: 'https://img.goose.gs.cn/i/b21fffebe9622a2056295af9620b293d.png'
+og_image: 'https://img.goose.gs.cn/i/b21fffebe9622a2056295af9620b293d.png'
 excerpt: 'Vibe Coding 正在摧毁这个社区'
 description: 'Vibe Coding 正在摧毁这个社区'
 slug: why-github-is-getting-worse

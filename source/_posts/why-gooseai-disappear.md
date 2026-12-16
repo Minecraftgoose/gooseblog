@@ -6,8 +6,8 @@ tags:
   - GooseAI
 categories:
   - '项目'
-cover: 'https://img.goose.cc.cd/i/d712485cd56be9505fa0b146697885f3.png'
-og_image: 'https://img.goose.cc.cd/i/d712485cd56be9505fa0b146697885f3.png'
+cover: 'https://img.goose.gs.cn/i/d712485cd56be9505fa0b146697885f3.png'
+og_image: 'https://img.goose.gs.cn/i/d712485cd56be9505fa0b146697885f3.png'
 excerpt: 'GooseAI悄悄地走了'
 description: 'GooseAI悄悄地走了'
 slug: why-gooseai-disappear

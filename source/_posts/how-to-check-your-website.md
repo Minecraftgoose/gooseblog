@@ -6,8 +6,8 @@ tags:
   - '教程'
 categories:
   - '教程'
-cover: 'https://img.goose.cc.cd/i/61657f82d4fa95d70cff5a03e7a83351.png'
-og_image: 'https://img.goose.cc.cd/i/61657f82d4fa95d70cff5a03e7a83351.png'
+cover: 'https://img.goose.gs.cn/i/61657f82d4fa95d70cff5a03e7a83351.png'
+og_image: 'https://img.goose.gs.cn/i/61657f82d4fa95d70cff5a03e7a83351.png'
 excerpt: '想知道网站有没有被搜索引擎收录？戳这里'
 description: '想知道网站有没有被搜索引擎收录？戳这里'
 slug: how-to-check-your-website

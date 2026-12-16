@@ -2,7 +2,7 @@ info:
   title: GooseBlog             
   subtitle: 鹅滴博客嘎嘎                             
   author: Goose               
-  url: https://blog.goose.cc.cd
+  url: https://blog.goose.gs.cn
 # BASIC INFORMATION <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< end
 
 # IMAGE CONFIGURATION >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> start
@@ -201,7 +201,7 @@ home_banner:
       - icon: github
         url: https://github.com/Minecraftgoose/
       - icon: email
-        url: support@mail.goose.cc.cd
+        url: support@mail.goose.gs.cn
       - icon: bilibili
         url: https://space.bilibili.com/3707055193983607
       # Font Awesome 6.2.1 里没有 douyin，只有 tiktok。两者是同一套音符 logo，

@@ -6,8 +6,8 @@ tags:
   - '随笔'
 categories:
   - '作文'
-cover: 'https://img.goose.cc.cd/i/119190eafe1eea09cad40036a32f0aff.webp'
-og_image: 'https://img.goose.cc.cd/i/119190eafe1eea09cad40036a32f0aff.webp'
+cover: 'https://img.goose.gs.cn/i/119190eafe1eea09cad40036a32f0aff.webp'
+og_image: 'https://img.goose.gs.cn/i/119190eafe1eea09cad40036a32f0aff.webp'
 excerpt: '身陷暗处当自强，命如苔花亦绽放。'
 description: '以袁枚《苔》起兴的议论散文，借微末苔花写平凡生命的倔强与尊严。'
 sticky: false

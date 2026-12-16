@@ -7,8 +7,8 @@ tags:
   - '文档'
 categories:
   - '项目'
-cover: 'https://img.goose.cc.cd/i/d712485cd56be9505fa0b146697885f3.png'
-og_image: 'https://img.goose.cc.cd/i/d712485cd56be9505fa0b146697885f3.png'
+cover: 'https://img.goose.gs.cn/i/d712485cd56be9505fa0b146697885f3.png'
+og_image: 'https://img.goose.gs.cn/i/d712485cd56be9505fa0b146697885f3.png'
 excerpt: 'GooseHost2026年度总结与故事分享'
 description: '来看看GooseHost曾经往事'
 sticky: false
@@ -56,7 +56,7 @@ Copilit 由 GooseAI 发展（啊呸，就是 copy）而来。拥有较完整的�
 
 ## 广场
 
-我在 B 站上发布 GooseHost 的视频后，硬生生为我增加了 30 多个用户，所以我就想做个社区，让这些用户都能互相看见，就做出了广场，**但是**，就在广场发布的 48 小时后，GooseHost 赖以生存的域名 `goose.gs.cn` 被赞助商撤走，至于为啥......~~咱也不敢说,咱也不敢问 ^_^~~，导致用户活跃数量急速下降，只有骨灰级用户知道我换回了曾经（也是现在）的 `goose.cc.cd` 域名（在此感谢 DNSHE 帮找收回了被盗的 DNSHE 账号）于是，现在的社区也不太活跃，我也没有对它做出更新，一直保持着出厂状态。
+我在 B 站上发布 GooseHost 的视频后，硬生生为我增加了 30 多个用户，所以我就想做个社区，让这些用户都能互相看见，就做出了广场，**但是**，就在广场发布的 48 小时后，GooseHost 赖以生存的域名 `goose.gs.cn` 被赞助商撤走，至于为啥......~~咱也不敢说,咱也不敢问 ^_^~~，导致用户活跃数量急速下降，只有骨灰级用户知道我换回了曾经（也是现在）的 `goose.gs.cn` 域名（在此感谢 DNSHE 帮找收回了被盗的 DNSHE 账号）于是，现在的社区也不太活跃，我也没有对它做出更新，一直保持着出厂状态。
 
 ## 后端发生的事儿
 

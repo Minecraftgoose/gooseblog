@@ -6,8 +6,8 @@ tags:
   - GooseHyperGlass
 categories:
   - '项目'
-cover: 'https://img.goose.cc.cd/i/410603bd373d8edea16079cd84e0a6bd.png'
-og_image: 'https://img.goose.cc.cd/i/410603bd373d8edea16079cd84e0a6bd.png'
+cover: 'https://img.goose.gs.cn/i/410603bd373d8edea16079cd84e0a6bd.png'
+og_image: 'https://img.goose.gs.cn/i/410603bd373d8edea16079cd84e0a6bd.png'
 excerpt: '关于GooseHyperGlassCDN-7月22日开始所有出现问题汇总'
 description: '关于GooseHyperGlassCDN-7月22日开始所有出现问题汇总'
 slug: hyper-glass-all
@@ -364,4 +364,4 @@ GitHub是你网盘吗？？！！
 
 想看更多关于此人的乐子的看这里：
 
-https://blog.goose.cc.cd/post/hyper-glass-hahaha
+https://blog.goose.gs.cn/post/hyper-glass-hahaha

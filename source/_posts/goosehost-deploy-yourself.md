@@ -7,8 +7,8 @@ tags:
   - '文档'
 categories:
   - '项目'
-cover: 'https://img.goose.cc.cd/i/d712485cd56be9505fa0b146697885f3.png'
-og_image: 'https://img.goose.cc.cd/i/d712485cd56be9505fa0b146697885f3.png'
+cover: 'https://img.goose.gs.cn/i/d712485cd56be9505fa0b146697885f3.png'
+og_image: 'https://img.goose.gs.cn/i/d712485cd56be9505fa0b146697885f3.png'
 excerpt: 'GooseHost自托管指南-维基文档'
 description: 'GooseHost自托管指南-维基文档'
 slug: goosehost-deploy-yourself

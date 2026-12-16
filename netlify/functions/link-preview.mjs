@@ -1,7 +1,7 @@
 /**
  * GooseBlog —— 链接预览代理（Netlify 备胎版）
  *
- * 主站 blog.goose.cc.cd 的 /api/link-preview 由 Cloudflare Worker 提供
+ * 主站 blog.goose.gs.cn 的 /api/link-preview 由 Cloudflare Worker 提供
  * （worker/link-preview/index.js）。Netlify 备胎上跑不了 Worker，所以用
  * Netlify Function 实现等价能力。前端 link-card.js 的 API 地址是相对路径，
  * 因此前端代码一行都不用改，主站备胎共用同一份产物。

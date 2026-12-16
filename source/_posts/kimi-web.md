@@ -6,8 +6,8 @@ tags:
   - '文档'
 categories:
   - '折腾'
-cover: 'https://img.goose.cc.cd/i/3a9a71c7de17664c02a819acfea49b85.png'
-og_image: 'https://img.goose.cc.cd/i/3a9a71c7de17664c02a819acfea49b85.png'
+cover: 'https://img.goose.gs.cn/i/3a9a71c7de17664c02a819acfea49b85.png'
+og_image: 'https://img.goose.gs.cn/i/3a9a71c7de17664c02a819acfea49b85.png'
 excerpt: '在网页版上浏览 Kimi 社区内容'
 description: '在网页版上浏览 Kimi 社区内容'
 slug: kimi-web

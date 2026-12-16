@@ -4,7 +4,7 @@
  *
  * 用法（在仓库根目录跑）：
  *   node tools/probe-links.js                                  # 默认打 Netlify 备胎
- *   node tools/probe-links.js https://blog.goose.cc.cd         # 打主站做对照
+ *   node tools/probe-links.js https://blog.goose.gs.cn         # 打主站做对照
  *   node tools/probe-links.js https://blog.cyann.top source/_posts
  *
  * 为什么需要它：单测一个 github.com 通，不代表全通。

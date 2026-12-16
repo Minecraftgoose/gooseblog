@@ -6,8 +6,8 @@ tags:
   - '教程'
 categories:
   - '网页入门'
-cover: 'https://img.goose.cc.cd/i/89779fe28ebc5aea58ee8ba32d01d7b9.webp'
-og_image: 'https://img.goose.cc.cd/i/89779fe28ebc5aea58ee8ba32d01d7b9.webp'
+cover: 'https://img.goose.gs.cn/i/89779fe28ebc5aea58ee8ba32d01d7b9.webp'
+og_image: 'https://img.goose.gs.cn/i/89779fe28ebc5aea58ee8ba32d01d7b9.webp'
 excerpt: '啥也没写，图片奉上'
 description: '网页入门——第三章（番外）'
 sticky: false

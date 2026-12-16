@@ -6,8 +6,8 @@ tags:
   - '教程'
 categories:
   - '教程'
-cover: 'https://img.goose.cc.cd/i/b4f2a5347886e7687c62942432ac7e0d.png'
-og_image: 'https://img.goose.cc.cd/i/b4f2a5347886e7687c62942432ac7e0d.png'
+cover: 'https://img.goose.gs.cn/i/b4f2a5347886e7687c62942432ac7e0d.png'
+og_image: 'https://img.goose.gs.cn/i/b4f2a5347886e7687c62942432ac7e0d.png'
 excerpt: '从零开始写出一篇漂亮的博客文章'
 description: '从零开始写出一篇漂亮的博客文章'
 slug: how-to-write-markdown
