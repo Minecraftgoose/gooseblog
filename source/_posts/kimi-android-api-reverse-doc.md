@@ -1,7 +1,7 @@
 ---
 title: 'Kimi Android App API 逆向文档'
 date: '2026-10-25 16:27:25'
-updated: '2026-10-25 16:27:25'
+updated: '2026-12-23 23:36:27'
 tags:
   - '文档'
   - 'Kimi'
@@ -9,14 +9,14 @@ categories:
   - '项目'
 cover: 'https://img.goose.gs.cn/i/3802a42da9383f9e94e7f145c176b985.webp'
 og_image: 'https://img.goose.gs.cn/i/3802a42da9383f9e94e7f145c176b985.webp'
-excerpt: 'Kimi Android 3.1.0 客户端 260 个接口的完整逆向文档，含请求头、字段、示例与 protobuf 消息定义'
+excerpt: 'Kimi Android 软件 260 个接口的完整逆向文档，含请求头、字段、示例与 protobuf 消息定义'
 description: '69 个 Connect-RPC 服务、260 个接口逐条列出用途、请求/返回字段、调用示例与解析说明，并附 909 条 protobuf 消息、158 个枚举与流式帧结构。'
 slug: kimi-android-api-reverse-doc
 ---
 
 # Kimi Android App API 逆向文档
 
-> `kimi_3.1.0.apk` · `com.moonshot.kimichat` · `3.1.0 (371)` · `260 APIs` · `69 services` · `909 messages` · `158 enums`
+> Kimi Android 软件 · `com.moonshot.kimichat` · `260 APIs` · `69 services` · `909 messages` · `158 enums`
 
 > **SHA-256**：`dfec71074faf75e5ae21c488538ff3a28a726ed2da33b609ee6a5953bcacc27f`
 >
@@ -39,7 +39,7 @@ slug: kimi-android-api-reverse-doc
 - **社区-屏蔽** · `moment.v1.MuteService`：`AppendMuteReasons`、`ListMuteReasons`、`Mute`、`UnMute`
 - **社区通知** · `moment.v1.NotificationService`：`GetReminderStatus`、`ListNotification`、`ListReminders`、`MarkRead`、`MarkReadForReminder`
 - **社区搜索** · `moment.v1.SearchService`：`ListHotHashtagsInSearch`、`SearchHashtags`、`SearchMoments`、`SearchUsers`、`SuggestSearchQuery`
-- **社区-上传** · `moment.v1.UploadService`：`CreateFile`、`GeneratePresignedURL`
+- **社区-上传** · REST：`POST /apiv2-files/file/upload`
 - **社区用户** · `moment.v1.UserService`：`GetMe`、`GetUserProfile`、`ListMentionableBots`
 - **对话** · `kimi.gateway.chat.v1.ChatService`：`BatchDeleteChats`、`CancelChat`、`Chat`⚡、`ChatFromCase`⚡、`ContinueChat`⚡、`CreateChatFromShare`、`CreateChatShare`、`GetChat`、`GetChatShare`、`GetChatShareMessage`、`GetChatShareScreenshot`、`GetMessage`、`GetMessageRecommendPrompts`、`GetToolBlock`、`GetUnreadChats`、`ListChats`、`ListMessages`、`MarkChatAsRead`、`MessageSpeech`⚡、`ProcessAskUserResult`、`RegenerateMessage`⚡、`ReplayChatShareStream`⚡、`ReplyInteraction`、`ResumeChat`⚡、`ShareChatToCommunity`、`SubscribeMessageStream`⚡、`UpdateChat`、`VoteMessage`
 - **对话分享** · `kimi.gateway.chat.v1.ChatShareService`：`GetChatShareDocx`
@@ -98,26 +98,25 @@ slug: kimi-android-api-reverse-doc
 
 ## 基础环境信息
 
-### 1. APK 版本号
+### 1. 软件基本信息
 
-- 文件名 `kimi_3.1.0.apk`（下载源 `https://appsupport.moonshot.cn/api/app/pkg/latest/android/download`，302 → `kimi-img.moonshot.cn/app/download/android/kimi_3.1.0.apk`）
+- 下载源 `https://appsupport.moonshot.cn/api/app/pkg/latest/android/download`
 - 包名 `com.moonshot.kimichat`；应用名 Kimi
-- versionName **3.1.0**；versionCode **371**
 - minSdk 26 / targetSdk 36；AGP 8.13.2；单 APK，3 个 dex，dex 版本 038
-- 体积 35,683,906 字节
 
 ### 2. 基础 Base URL
 
 | 用途 | URL | 说明 |
 | --- | --- | --- |
 | 主 API（生产） | `https://www.kimi.com/apiv2` | 所有 Connect-RPC 业务接口基址 |
+| 文件服务（上传） | `https://www.kimi.com/apiv2-files` | REST 文件上传/解析（multipart，非 Connect-RPC）；社区发图走 `/file/upload` |
 | 主 API（测试） | `https://kimi.kimi.team/apiv2` | 内测环境基址 |
 | Web 站 | `https://www.kimi.com` | 分享页/协议页 |
 | 鉴权基址 | `https://auth.kimi.com` | 账号认证 |
-| 应用支持 | `https://appsupport.moonshot.cn` | APK 下载/帮助 |
+| 应用支持 | `https://appsupport.moonshot.cn` | 软件下载/帮助 |
 | 对象存储 | `https://kimi-img.moonshot.cn` | 图片/文件 CDN |
 
-完整 URL = Base + `<路径>`；绝大多数服务走 `/apiv2`，账号服务 `account.gateway.v1.AuthService` 的 `Logout` / `RefreshToken` 走 **`/api`** 前缀。
+完整 URL = Base + `<路径>`；绝大多数服务走 `/apiv2`，账号服务 `account.gateway.v1.AuthService` 的 `Logout` / `RefreshToken` 走 **`/api`** 前缀；文件上传走 **`/apiv2-files`** 前缀（`POST /apiv2-files/file/upload`）。
 
 ### 3. 全局通用请求头（所有接口共用）
 
@@ -132,7 +131,7 @@ slug: kimi-android-api-reverse-doc
 | `x-msh-device-model` | 必填 | 动态 | Build.MODEL 设备型号。 |
 | `x-msh-device-id` | 必填 | 动态 | 设备唯一 ID（首次安装生成并持久化）。 |
 | `x-msh-session-id` | 必填 | 动态 | 会话串 ID（getSsid）。 |
-| `x-msh-version` | 必填 | 动态 | 客户端版本号（3.1.0）。 |
+| `x-msh-version` | 必填 | 动态 | 客户端版本号。 |
 | `x-msh-app-channel` | 必填 | 动态 | 分发渠道号。 |
 | `x-msh-android-version` | 必填 | 动态 | Android 版本（Build.VERSION.RELEASE）。 |
 | `X-Language` | 必填 | 动态 | 语言（如 `zh-CN`）。 |
@@ -258,7 +257,7 @@ POST https://www.kimi.com/apiv2/moment.v1.ChatService/CreateChatV2
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -322,7 +321,7 @@ POST https://www.kimi.com/apiv2/moment.v1.ChatService/GetLastChatV2
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -376,7 +375,7 @@ POST https://www.kimi.com/apiv2/moment.v1.ChatService/GetOriginalMessageCount
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -423,7 +422,7 @@ POST https://www.kimi.com/apiv2/moment.v1.ChatService/GetRawShareChatV2
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -478,7 +477,7 @@ POST https://www.kimi.com/apiv2/moment.v1.ChatService/ReChat
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -538,7 +537,7 @@ POST https://www.kimi.com/apiv2/moment.v1.CommentService/CreateComment
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -587,7 +586,7 @@ POST https://www.kimi.com/apiv2/moment.v1.CommentService/DeleteComment
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -642,7 +641,7 @@ POST https://www.kimi.com/apiv2/moment.v1.CommentService/ListComments
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -697,7 +696,7 @@ POST https://www.kimi.com/apiv2/moment.v1.CommentService/ListSubComments
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -750,7 +749,7 @@ POST https://www.kimi.com/apiv2/moment.v1.CommentService/VoteComment
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -803,7 +802,7 @@ POST https://www.kimi.com/apiv2/moment.v1.ComplaintService/CreateComplaint
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -850,7 +849,7 @@ POST https://www.kimi.com/apiv2/moment.v1.ConfigService/GetConfig
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -899,7 +898,7 @@ POST https://www.kimi.com/apiv2/moment.v1.FavoriteService/CreateFavorite
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -946,7 +945,7 @@ POST https://www.kimi.com/apiv2/moment.v1.FavoriteService/DeleteFavorite
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1000,7 +999,7 @@ POST https://www.kimi.com/apiv2/moment.v1.FeedService/GetFeed
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1058,7 +1057,7 @@ POST https://www.kimi.com/apiv2/moment.v1.FeedService/ListFeeds
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1105,7 +1104,7 @@ POST https://www.kimi.com/apiv2/moment.v1.FeedService/ListFollowUnread
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1152,7 +1151,7 @@ POST https://www.kimi.com/apiv2/moment.v1.FeedService/MarkReadForFollow
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1206,7 +1205,7 @@ POST https://www.kimi.com/apiv2/moment.v1.FollowService/ListFollows
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1259,7 +1258,7 @@ POST https://www.kimi.com/apiv2/moment.v1.FollowService/ModifyBlock
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1316,7 +1315,7 @@ POST https://www.kimi.com/apiv2/moment.v1.FollowService/ModifyFollow
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1370,7 +1369,7 @@ POST https://www.kimi.com/apiv2/moment.v1.HashtagService/GetHashtag
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1415,7 +1414,7 @@ POST https://www.kimi.com/apiv2/moment.v1.HashtagService/ListHashtags
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1465,7 +1464,7 @@ POST https://www.kimi.com/apiv2/moment.v1.HashtagService/RecommendHashtags
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1514,7 +1513,7 @@ POST https://www.kimi.com/apiv2/moment.v1.InterestService/ReportSelections
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1559,7 +1558,7 @@ POST https://www.kimi.com/apiv2/moment.v1.InterestService/SubmitSelections
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1618,7 +1617,7 @@ POST https://www.kimi.com/apiv2/moment.v1.MomentService/CreateMoment
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1667,7 +1666,7 @@ POST https://www.kimi.com/apiv2/moment.v1.MomentService/DeleteMoment
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1714,7 +1713,7 @@ POST https://www.kimi.com/apiv2/moment.v1.MomentService/GetChatShareCard
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1762,7 +1761,7 @@ POST https://www.kimi.com/apiv2/moment.v1.MomentService/ListMomentAskKimiQuestio
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1811,7 +1810,7 @@ POST https://www.kimi.com/apiv2/moment.v1.MomentService/ListSimilarMoments
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1864,7 +1863,7 @@ POST https://www.kimi.com/apiv2/moment.v1.MomentService/VoteMoment
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1918,7 +1917,7 @@ POST https://www.kimi.com/apiv2/moment.v1.MuteService/AppendMuteReasons
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -1969,7 +1968,7 @@ POST https://www.kimi.com/apiv2/moment.v1.MuteService/ListMuteReasons
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -2022,7 +2021,7 @@ POST https://www.kimi.com/apiv2/moment.v1.MuteService/Mute
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -2074,7 +2073,7 @@ POST https://www.kimi.com/apiv2/moment.v1.MuteService/UnMute
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -2119,7 +2118,7 @@ POST https://www.kimi.com/apiv2/moment.v1.NotificationService/GetReminderStatus
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -2168,7 +2167,7 @@ POST https://www.kimi.com/apiv2/moment.v1.NotificationService/ListNotification
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -2216,7 +2215,7 @@ POST https://www.kimi.com/apiv2/moment.v1.NotificationService/ListReminders
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -2263,7 +2262,7 @@ POST https://www.kimi.com/apiv2/moment.v1.NotificationService/MarkRead
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -2306,7 +2305,7 @@ POST https://www.kimi.com/apiv2/moment.v1.NotificationService/MarkReadForReminde
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -2351,7 +2350,7 @@ POST https://www.kimi.com/apiv2/moment.v1.SearchService/ListHotHashtagsInSearch
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -2400,7 +2399,7 @@ POST https://www.kimi.com/apiv2/moment.v1.SearchService/SearchHashtags
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -2451,7 +2450,7 @@ POST https://www.kimi.com/apiv2/moment.v1.SearchService/SearchMoments
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -2502,7 +2501,7 @@ POST https://www.kimi.com/apiv2/moment.v1.SearchService/SearchUsers
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -2551,7 +2550,7 @@ POST https://www.kimi.com/apiv2/moment.v1.SearchService/SuggestSearchQuery
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -2574,116 +2573,87 @@ Body(JSON): { ...<Request 字段>... }
 
 - 所有请求必须携带设备头（`x-msh-*`）与风控头（`X-Msh-Shield-Data`），否则可能被风控拦截。
 
-## 社区-上传 · `moment.v1.UploadService`（2 个方法）
+## 社区-上传 · REST `/apiv2-files/file/upload`
 
-### 047 · CreateFile — 登记上传文件
+### Upload — 上传图片/文件（REST，非 Connect-RPC，不计入 260 个 RPC）
 
-**服务**：`moment.v1.UploadService` · **协议**：Unary · **HTTP**：POST
+**协议**：REST · **HTTP**：POST
 
-**地址**：`https://www.kimi.com/apiv2/moment.v1.UploadService/CreateFile`
+**地址**：`https://www.kimi.com/apiv2-files/file/upload`
 
-- **API用途**：图片直传完成后，把对象存储 key 登记为社区文件，返回可引用的文件 ID/URL。
-- **这接口能干啥（大白话）**：图片传完后登记一下，拿到社区里能引用的文件。
+- **API用途**：上传社区动态图片（以及聊天/反馈附件），服务端保存文件并返回文件 ID、元信息与缩略图。
+- **这接口能干啥（大白话）**：发图时把图片一次性 POST 给文件服务，拿回文件 ID 再去发动态。
 
-**请求头**：全局通用 18 项（见「3. 全局通用请求头」）
+**请求头**：全局通用 18 项（见「3. 全局通用请求头」），另需 `Content-Type: multipart/form-data; boundary=<boundary>`（覆盖通用头中的 `application/json`）。
 
-**请求体** — `com.moonshot.kimi.proto.moment.v1.CreateFileRequest`
+**请求体**：`multipart/form-data`，仅一个表单字段：
 
-| 字段名(JSON key) | 类型 |
-| --- | --- |
-| `fileName` | string |
-| `fileId` | string |
-| `extra` | message `ImageExtra` |
+| 字段名 | 类型 | 说明 |
+| --- | --- | --- |
+| `file` | file | 图片二进制；需带 `filename` 与 `Content-Type`（如 `image/png`） |
 
 **调用示例**
 
 ```http
-POST https://www.kimi.com/apiv2/moment.v1.UploadService/CreateFile
-Content-Type: application/json
+POST https://www.kimi.com/apiv2-files/file/upload
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
-Body(JSON): { ...<Request 字段>... }
+Content-Type: multipart/form-data; boundary=----kimi<random>
+
+------kimi<random>
+Content-Disposition: form-data; name="file"; filename="t.png"
+Content-Type: image/png
+
+<图片二进制>
+------kimi<random>--
 --> 200 OK, body = JSON(<Response>)
 ```
 
-**返回格式** — `com.moonshot.kimi.proto.moment.v1.CreateFileResponse`
+**返回格式**
 
-| 字段名(JSON key) | 类型 |
-| --- | --- |
-| `fileId` | string |
-| `fileName` | string |
-| `size` | int32 |
-| `originUrl` | string |
-| `thumbnailUrl` | string |
-| `contentType` | string |
+| 字段路径 | 类型 | 说明 |
+| --- | --- | --- |
+| `file.id` | string | 文件 ID（UUID，如 `1a2a36ed-4982-8980-8000-000042d4d641`），即 `CreateMoment` 的 `images[].fileId` |
+| `file.meta.name` | string | 原文件名 |
+| `file.meta.contentType` | string | 如 `image/png` |
+| `file.meta.sizeBytes` | string | 字节数（字符串） |
+| `file.meta.checksum` | string | SHA-256 |
+| `file.meta.ext` | string | 扩展名 |
+| `file.meta.type` | enum | `FILE_TYPE_IMAGE` / `FILE_TYPE_FILE` 等，由服务端识别 |
+| `file.meta.createTime` | string | RFC3339 时间 |
+| `file.blob.signUrl` | string | 原图临时签名 URL（带时效） |
+| `file.parseResult.thumbnail.thumbnailUrl` | string | 缩略图临时签名 URL |
+| `file.parseResult.thumbnail.previewUrl` | string | 预览图临时签名 URL |
+| `file.parseResult.thumbnail.mobileThumbnailUrl` | string | 移动端缩略图临时签名 URL |
 
-**返回解析说明**
+**返回示例**（签名省略）
 
-按 proto JSON 解析为 Response 对象；`code != 0` 时读取 `message` 与 `details`；`401/403` 触发 token 刷新或登录引导；`429` 触发退避重试。
-
-**特殊备注**
-
-- 所有请求必须携带设备头（`x-msh-*`）与风控头（`X-Msh-Shield-Data`），否则可能被风控拦截。
-- 创建类接口需注意幂等/防重复提交。
-
-- 所有请求必须携带设备头（`x-msh-*`）与风控头（`X-Msh-Shield-Data`），否则可能被风控拦截。
-- 创建类接口需注意幂等/防重复提交。
-
-### 048 · GeneratePresignedURL — 获取上传预签名 URL
-
-**服务**：`moment.v1.UploadService` · **协议**：Unary · **HTTP**：POST
-
-**地址**：`https://www.kimi.com/apiv2/moment.v1.UploadService/GeneratePresignedURL`
-
-- **API用途**：为动态图片/文件申请对象存储预签名直传 URL（PUT 到 OSS/COS）。
-- **这接口能干啥（大白话）**：发图前先拿一个直传地址，图片直接传到云存储。
-
-**请求头**：全局通用 18 项（见「3. 全局通用请求头」）
-
-**请求体** — `com.moonshot.kimi.proto.moment.v1.GeneratePresignedURLRequest`
-
-| 字段名(JSON key) | 类型 |
-| --- | --- |
-| `fileType` | enum `FileType` |
-
-**字段取值**：
-
-- `fileType`：`FILE_TYPE_UNSPECIFIED`、`FILE_TYPE_FILE`、`FILE_TYPE_IMAGE`
-
-**调用示例**
-
-```http
-POST https://www.kimi.com/apiv2/moment.v1.UploadService/GeneratePresignedURL
-Content-Type: application/json
-Authorization: Bearer <accessToken>
-x-msh-platform: android
-x-msh-version: 3.1.0
-X-Language: zh-CN
-X-Msh-Shield-Data: <risk>
-Body(JSON): { ...<Request 字段>... }
---> 200 OK, body = JSON(<Response>)
+```json
+{
+  "file": {
+    "id": "1a2a36ed-4982-8980-8000-000042d4d641",
+    "meta": {"name": "t.png", "contentType": "image/png", "sizeBytes": "56750",
+             "checksum": "16382ab...", "ext": "png",
+             "createTime": "2026-12-23T15:04:39Z", "type": "FILE_TYPE_IMAGE"},
+    "blob": {"signUrl": "https://www.kimi.com/apiv2-files/sign-obj/...", "previewUrl": ""},
+    "parseResult": {"thumbnail": {"thumbnailUrl": "...", "previewUrl": "...", "mobileThumbnailUrl": "..."}}
+  }
+}
 ```
 
-**返回格式** — `com.moonshot.kimi.proto.moment.v1.GeneratePresignedURLResponse`
+**发图完整链路**
 
-| 字段名(JSON key) | 类型 |
-| --- | --- |
-| `uploadUrl` | string |
-| `objectName` | string |
-| `fileId` | string |
-
-**返回解析说明**
-
-按 proto JSON 解析为 Response 对象；`code != 0` 时读取 `message` 与 `details`；`401/403` 触发 token 刷新或登录引导；`429` 触发退避重试。
+1. `POST /apiv2-files/file/upload`（multipart，字段 `file`） → 取 `file.id`
+2. `POST /apiv2/moment.v1.MomentService/CreateMoment`，`images` 传 `[{"fileId": "<file.id>", "extra": {"width": <w>, "height": <h>}}]`
 
 **特殊备注**
 
-- 所有请求必须携带设备头（`x-msh-*`）与风控头（`X-Msh-Shield-Data`），否则可能被风控拦截。
-
-- 所有请求必须携带设备头（`x-msh-*`）与风控头（`X-Msh-Shield-Data`），否则可能被风控拦截。
+- 同前缀还有 `/apiv2-files/file/upload-in-feedback`（反馈附件）、`/apiv2-files/file/rotate`、`/apiv2-files/sign-obj/...`（签名读取）；网页端上传同样只传 `file` 字段。
+- 所有请求必须携带设备头（`x-msh-*`）与风控头（`X-Msh-Shield-Data`）；实测在风控头缺失或为占位值时，纯文本发动态正常，但带图发动态会被服务端以 `400 failed_precondition: "图片未通过审核"` 拒绝，需客户端 SDK 生成的真实 `X-Msh-Shield-Data`。
+- 错误响应示例：用非 multipart 请求体打此端点会返回 `500 {"code":13,"message":"","details":[{"reason":"REASON_INTERNAL_ERROR","localizedMessage":{"message":"服务内部错误"}}]}`。
 
 ## 社区用户 · `moment.v1.UserService`（3 个方法）
 
@@ -2715,7 +2685,7 @@ POST https://www.kimi.com/apiv2/moment.v1.UserService/GetMe
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -2764,7 +2734,7 @@ POST https://www.kimi.com/apiv2/moment.v1.UserService/GetUserProfile
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -2818,7 +2788,7 @@ POST https://www.kimi.com/apiv2/moment.v1.UserService/ListMentionableBots
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -2867,7 +2837,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/BatchDeleteChat
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -2917,7 +2887,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/CancelChat
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -3168,7 +3138,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/CreateChatFromS
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -3218,7 +3188,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/CreateChatShare
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -3268,7 +3238,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/GetChat
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -3320,7 +3290,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/GetChatShare
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -3368,7 +3338,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/GetChatShareMes
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -3416,7 +3386,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/GetChatShareScr
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -3464,7 +3434,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/GetMessage
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -3512,7 +3482,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/GetMessageRecom
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -3560,7 +3530,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/GetToolBlock
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -3605,7 +3575,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/GetUnreadChats
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -3659,7 +3629,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/ListChats
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -3712,7 +3682,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/ListMessages
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -3760,7 +3730,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/MarkChatAsRead
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -3874,7 +3844,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/ProcessAskUserR
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -4063,7 +4033,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/ReplyInteractio
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -4176,7 +4146,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/ShareChatToComm
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -4290,7 +4260,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/UpdateChat
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -4343,7 +4313,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatService/VoteMessage
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -4390,7 +4360,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.ChatShareService/GetChatSha
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -4437,7 +4407,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.KimiPlusService/ListKimiPlu
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -4482,7 +4452,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.KimiPlusService/ListPinnedK
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -4531,7 +4501,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.chat.v1.PromptService/GetEnhancedPr
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -4581,7 +4551,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.im.v1.IMService/CreateInvitation
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -4633,7 +4603,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.im.v1.IMService/CreateRoom
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -4682,7 +4652,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.im.v1.IMService/DeleteRoom
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -4729,7 +4699,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.im.v1.IMService/GetRoom
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -4776,7 +4746,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.im.v1.IMService/GetRoomByInvitation
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -4825,7 +4795,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.im.v1.IMService/GetThread
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -4873,7 +4843,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.im.v1.IMService/InviteMembers
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -4922,7 +4892,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.im.v1.IMService/ListMembers
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -4978,7 +4948,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.im.v1.IMService/ListMessages
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5027,7 +4997,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.im.v1.IMService/ListRooms
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5075,7 +5045,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.im.v1.IMService/ListTypingMembers
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5123,7 +5093,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.im.v1.IMService/RemoveMember
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5169,7 +5139,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.im.v1.IMService/SendMessage
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5222,7 +5192,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.im.v1.IMService/SetMemberRole
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5268,7 +5238,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.im.v1.IMService/UpdateRoom
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5322,7 +5292,7 @@ POST https://www.kimi.com/api/account.gateway.v1.AuthService/BindPhone
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5374,7 +5344,7 @@ POST https://www.kimi.com/api/account.gateway.v1.AuthService/ConfirmLoginQRCode
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5421,7 +5391,7 @@ POST https://www.kimi.com/api/account.gateway.v1.AuthService/LoginWithOneClick
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5474,7 +5444,7 @@ POST https://www.kimi.com/api/account.gateway.v1.AuthService/LoginWithSMS
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5531,7 +5501,7 @@ POST https://www.kimi.com/api/account.gateway.v1.AuthService/LoginWithThirdParty
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5581,7 +5551,7 @@ POST https://www.kimi.com/api/account.gateway.v1.AuthService/Logout
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5628,7 +5598,7 @@ POST https://www.kimi.com/api/account.gateway.v1.AuthService/RefreshToken
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5678,7 +5648,7 @@ POST https://www.kimi.com/api/account.gateway.v1.AuthService/ScanLoginQRCode
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5727,7 +5697,7 @@ POST https://www.kimi.com/api/account.gateway.v1.DeviceService/RegisterDevice
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5774,7 +5744,7 @@ POST https://www.kimi.com/api/account.gateway.v1.SMSService/ListCountries
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5825,7 +5795,7 @@ POST https://www.kimi.com/api/account.gateway.v1.SMSService/SendVerifyCode
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5876,7 +5846,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.MinorModeService/BindGua
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5921,7 +5891,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.MinorModeService/GetMino
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -5969,7 +5939,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.MinorModeService/ResetPa
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6014,7 +5984,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.MinorModeService/UnbindG
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6062,7 +6032,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.MinorModeService/UpdateM
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6110,7 +6080,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.MinorModeService/VerifyG
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6155,7 +6125,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.MinorModeService/VerifyG
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6203,7 +6173,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.SecurityService/BindPhon
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6253,7 +6223,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.SecurityService/BindThir
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6296,7 +6266,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.SecurityService/Deactiva
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6339,7 +6309,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.SecurityService/ListThir
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6387,7 +6357,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.SecurityService/RebindPh
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6438,7 +6408,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.SecurityService/SendVeri
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6487,7 +6457,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.SecurityService/UnbindTh
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6532,7 +6502,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.SecurityService/VerifyCu
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6577,7 +6547,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.UserService/GetCurrentUs
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6623,7 +6593,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.UserService/ListWorkspac
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6670,7 +6640,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.UserService/SwitchWorksp
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6719,7 +6689,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.account.v1.UserService/UpdateProfil
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6768,7 +6738,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.claw.v1.ClawFileService/ListFiles
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6818,7 +6788,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.context.v1.ContextService/GetGoal
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6871,7 +6841,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.context.v1.ContextService/UpdateGoa
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6926,7 +6896,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.converter.v1.ConverterService/Expor
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -6973,7 +6943,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.converter.v1.ConverterService/GetEx
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7022,7 +6992,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.file.v1.FileService/GetFileParsePro
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7069,7 +7039,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.storage.v1.StorageService/GetUserSt
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7118,7 +7088,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.app.v1.AppService/ListVersions
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7174,7 +7144,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.app.v1.AppService/PreviewApp
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7224,7 +7194,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.app.v1.AppService/PublishApp
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7271,7 +7241,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.app.v1.AppService/UnpublishApp
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7318,7 +7288,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.appsupport.v1.AppSupportService/Sca
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7368,7 +7338,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.artifact.v1.ArtifactService/ShareAr
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7428,7 +7398,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.claw.v1.ClawService/CreateBot
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7484,7 +7454,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.claw.v1.ClawService/CreateModelAPIK
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7533,7 +7503,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.claw.v1.ClawService/DeleteBot
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7580,7 +7550,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.claw.v1.ClawService/ListBots
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7630,7 +7600,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.claw.v1.ClawSkillService/DeleteRemo
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7679,7 +7649,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.claw.v1.ClawSkillService/InstallSki
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7728,7 +7698,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.claw.v1.ClawSkillService/ListClawSk
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7775,7 +7745,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.claw.v1.ClawSkillService/ListRemote
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7829,7 +7799,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.config.v1.ConfigService/GetAvailabl
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7883,7 +7853,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.config.v1.ConfigService/GetConfig
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7935,7 +7905,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.config.v1.ConfigService/GetPrecheck
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -7982,7 +7952,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.device.v1.DeviceService/CountDevice
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8029,7 +7999,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.device.v1.DeviceService/DeleteDevic
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8077,7 +8047,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.device.v1.DeviceService/ListDevices
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8128,7 +8098,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.experiment.v1.ExperimentService/Get
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8183,7 +8153,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.feed.v1.FeedService/ListFeeds
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8237,7 +8207,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.issuance.v1.IssuanceService/GetCred
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8287,7 +8257,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.mcp.v1.MCPOAuthService/CreateMCPSer
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8336,7 +8306,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.mcp.v1.MCPOAuthService/GetMCPServer
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8386,7 +8356,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.mcp.v1.MCPService/SetMCPUserSetting
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8433,7 +8403,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.mcp.v1.OKCService/GetCitationsByCha
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8481,7 +8451,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.mcp.v1.OKCService/GetDeploymentByCh
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8529,7 +8499,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.mcp.v1.OKCService/GetManifest
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8577,7 +8547,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.mcp.v1.OKCService/GetOutputFileTree
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8625,7 +8595,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.mcp.v1.OKCService/GetOutputFileTree
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8674,7 +8644,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.mcp.v1.OKCService/PublishDeployment
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8722,7 +8692,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.mcp.v1.OKCService/ResolveFileURI
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8770,7 +8740,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.mcp.v1.OKCService/ResolveFileURIByS
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8817,7 +8787,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.mcp.v1.OKCService/UnpublishDeployme
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8864,7 +8834,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.membership.v2.MembershipService/Cla
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8909,7 +8879,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.membership.v2.MembershipService/Get
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -8964,7 +8934,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.membership.v2.MembershipService/Get
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9026,7 +8996,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.membership.v2.MembershipService/Get
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9089,7 +9059,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.membership.v2.MembershipService/Lis
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9139,7 +9109,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.memory.v1.MemoryService/DeleteMemor
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9187,7 +9157,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.memory.v1.MemoryService/ListMemorie
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9237,7 +9207,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.memory.v1.VaultService/GetDreamStat
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9285,7 +9255,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.memory.v1.VaultService/GetVaultPage
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9333,7 +9303,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.memory.v1.VaultService/GetVaultTree
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9379,7 +9349,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.memory.v1.VaultService/ResetDreamVa
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9424,7 +9394,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.misc.v1.MiscService/GetDataSourceLo
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9478,7 +9448,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.notification.v1.NotificationService
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9531,7 +9501,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.notification.v1.NotificationService
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9589,7 +9559,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.order.v1.GoodsService/ListGoods
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9655,7 +9625,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.order.v1.SubscriptionService/Create
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9708,7 +9678,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.order.v1.SubscriptionService/GetDis
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9753,7 +9723,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.order.v1.SubscriptionService/GetPri
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9800,7 +9770,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.order.v1.SubscriptionService/VeryDi
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9857,7 +9827,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.pin.v1.PinService/ListPinResources
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9910,7 +9880,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.pin.v1.PinService/PinResource
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -9962,7 +9932,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.pin.v1.PinService/UnpinResource
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10011,7 +9981,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.plugin.v1.PluginService/GetPlugin
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10058,7 +10028,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.plugin.v1.PluginService/InstallPlug
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10110,7 +10080,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.plugin.v1.PluginService/ListAvailab
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10162,7 +10132,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.plugin.v1.PluginService/ListInstall
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10209,7 +10179,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.plugin.v1.PluginService/ListPluginC
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10258,7 +10228,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.plugin.v1.PluginService/ListPluginS
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10306,7 +10276,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.plugin.v1.PluginService/UninstallPl
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10357,7 +10327,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.project.v1.ProjectService/CreatePro
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10406,7 +10376,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.project.v1.ProjectService/DeletePro
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10456,7 +10426,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.project.v1.ProjectService/DeletePro
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10503,7 +10473,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.project.v1.ProjectService/GetProjec
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10552,7 +10522,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.project.v1.ProjectService/ListProje
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10600,7 +10570,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.project.v1.ProjectService/ListProje
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10650,7 +10620,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.project.v1.ProjectService/ListProje
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10701,7 +10671,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.project.v1.ProjectService/SetAvaila
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10763,7 +10733,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.project.v1.ProjectService/UpdatePro
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10813,7 +10783,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.promotionalasset.v1.PromotionalAsse
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10865,7 +10835,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.riskcontrol.v1.RiskControlService/R
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10919,7 +10889,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.skill.v1.SkillJobService/CreateSkil
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -10968,7 +10938,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.skill.v1.SkillJobService/DeleteSkil
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11017,7 +10987,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.skill.v1.SkillJobService/GetSkillJo
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11064,7 +11034,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.skill.v1.SkillJobService/RetrySkill
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11113,7 +11083,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.skill.v1.SkillService/GetSkill
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11165,7 +11135,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.skill.v1.SkillService/GetSkillFileT
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11214,7 +11184,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.skill.v1.SkillService/InstallSkill
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11267,7 +11237,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.skill.v1.SkillService/ListInstalled
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11313,7 +11283,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.skill.v1.SkillService/ListSkillUseC
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11368,7 +11338,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.skill.v1.SkillService/ListSkills
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11417,7 +11387,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.skill.v1.SkillService/RemoveSkill
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11464,7 +11434,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.slides.v1.SlidesService/GetSlides
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11513,7 +11483,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.suggest.v1.OpenShowcaseService/GetS
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11571,7 +11541,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.suggest.v1.ShowcaseService/ListDefa
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11618,7 +11588,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.suggest.v1.ShowcaseService/ListMobi
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11668,7 +11638,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.suggest.v1.SuggestService/ClaimPopu
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11715,7 +11685,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.suggest.v1.SuggestService/ListPopup
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11766,7 +11736,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.swarm.v1.SwarmService/ListAgentMess
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11817,7 +11787,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.swarm.v1.SwarmService/ListAgentMess
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11866,7 +11836,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.swarm.v1.SwarmService/ListAgents
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11913,7 +11883,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.swarm.v1.SwarmService/StopAgents
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -11971,7 +11941,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.trigger.v1.TriggerService/CreateTas
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12021,7 +11991,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.trigger.v1.TriggerService/DeleteTas
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12068,7 +12038,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.trigger.v1.TriggerService/GetTask
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12117,7 +12087,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.trigger.v1.TriggerService/ListTaskE
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12168,7 +12138,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.trigger.v1.TriggerService/ListTasks
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12217,7 +12187,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.trigger.v1.TriggerService/MarkExecu
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12264,7 +12234,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.trigger.v1.TriggerService/RunTask
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12312,7 +12282,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.trigger.v1.TriggerService/UpdateTas
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12359,7 +12329,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.tts.v1.TTSService/ListVoices
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12408,7 +12378,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.websites.v1.WebsiteSlugService/GetW
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12456,7 +12426,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.websites.v1.WebsiteSlugService/SetW
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12509,7 +12479,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.websites.v1.WebsiteSlugService/Vali
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12561,7 +12531,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.work.v1.RemoteControlService/Create
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12606,7 +12576,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.work.v1.RemoteControlService/Create
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12651,7 +12621,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.work.v1.RemoteControlService/GetPai
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12694,7 +12664,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.work.v1.RemoteControlService/ListCl
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12737,7 +12707,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.work.v1.RemoteControlService/ListSe
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12780,7 +12750,7 @@ POST https://www.kimi.com/apiv2/kimi.gateway.work.v1.RemoteControlService/Revoke
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12827,7 +12797,7 @@ POST https://www.kimi.com/apiv2/kimi.outbox.v1.OutboxService/ClearOutboxMessages
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12894,7 +12864,7 @@ POST https://www.kimi.com/apiv2/kimi.outbox.v1.OutboxService/CreateOutboxMessage
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12948,7 +12918,7 @@ POST https://www.kimi.com/apiv2/kimi.outbox.v1.OutboxService/DeleteOutboxMessage
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -12995,7 +12965,7 @@ POST https://www.kimi.com/apiv2/kimi.outbox.v1.OutboxService/ListOutboxMessages
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -13048,7 +13018,7 @@ POST https://www.kimi.com/apiv2/kimi.outbox.v1.OutboxService/ReorderOutboxMessag
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -13095,7 +13065,7 @@ POST https://www.kimi.com/apiv2/kimi.outbox.v1.OutboxService/ResumeOutbox
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -13147,7 +13117,7 @@ POST https://www.kimi.com/apiv2/kimi.outbox.v1.OutboxService/SendOutboxMessageNo
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -13194,7 +13164,7 @@ POST https://www.kimi.com/apiv2/kimi.outbox.v1.OutboxService/StopOutbox
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -13267,7 +13237,7 @@ POST https://www.kimi.com/apiv2/kimi.outbox.v1.OutboxService/UpdateOutboxMessage
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -13314,7 +13284,7 @@ POST https://www.kimi.com/apiv2/kimi.usersetting.v1.UserSettingService/GetUserSe
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -13362,7 +13332,7 @@ POST https://www.kimi.com/apiv2/kimi.usersetting.v1.UserSettingService/UpdateUse
 Content-Type: application/json
 Authorization: Bearer <accessToken>
 x-msh-platform: android
-x-msh-version: 3.1.0
+x-msh-version: <version>
 X-Language: zh-CN
 X-Msh-Shield-Data: <risk>
 Body(JSON): { ...<Request 字段>... }
@@ -14377,8 +14347,6 @@ Body(JSON): { ...<Request 字段>... }
 - **CreateComplaintResponse**：（空消息）
 - **CreateFavoriteRequest**：`momentId` string
 - **CreateFavoriteResponse**：（空消息）
-- **CreateFileRequest**：`fileName` string ｜ `fileId` string ｜ `extra` message
-- **CreateFileResponse**：`fileId` string ｜ `fileName` string ｜ `size` int32 ｜ `originUrl` string ｜ `thumbnailUrl` string ｜ `contentType` string
 - **CreateMomentRequest**：`text` string ｜ `title` string ｜ `chatShareId` string ｜ `visibility` enum ｜ `artifactShareId` string ｜ `images` repeated ｜ `mentions` repeated ｜ `links` repeated ｜ `hashtagIds` repeated
 - **CreateMomentResponse**：`moment` message
 - **DeleteCommentRequest**：`commentId` string
@@ -14386,8 +14354,6 @@ Body(JSON): { ...<Request 字段>... }
 - **DeleteFavoriteResponse**：（空消息）
 - **DeleteMomentRequest**：`momentId` string
 - **Feed**：`feedType` enum ｜ `feedId` string ｜ `moment` message ｜ `interestCard` message ｜ `recEventLog` message
-- **GeneratePresignedURLRequest**：`fileType` enum
-- **GeneratePresignedURLResponse**：`uploadUrl` string ｜ `objectName` string ｜ `fileId` string
 - **GetChatShareCardRequest**：`chatShareId` string
 - **GetChatShareCardResponse**：`chatShareCard` message
 - **GetConfigRequest**：（空消息）
@@ -14505,9 +14471,6 @@ Body(JSON): { ...<Request 字段>... }
 **com.moonshot.kimi.proto.moment.v1.CreateCommentRequest**
 
 - **MentionedUser**：`userId` string ｜ `name` string
-**com.moonshot.kimi.proto.moment.v1.CreateFileRequest**
-
-- **ImageExtra**：`width` int32 ｜ `height` int32
 **com.moonshot.kimi.proto.moment.v1.MomentContent**
 
 - **MomentExternalLink**：`url` string ｜ `coverImage` message ｜ `title` string ｜ `description` string
@@ -14865,6 +14828,6 @@ payload 为 UTF-8 JSON，即一个 `ChatResponse` 对象。
 5. **token 刷新** 需并发去重，避免 refresh token 失效。
 6. **枚举取值** 是字符串（如 `FOLLOW_ACTION_FOLLOW`）。
 7. **分页** 多用 pageToken/cursor，翻页需回传上次返回值。
-8. **图片直传**：GeneratePresignedURL → PUT → CreateFile。
+8. **图片直传**：`POST /apiv2-files/file/upload`（multipart 字段 `file`）→ 取 `file.id` → `CreateMoment` 的 `images[].fileId`；需真实 `X-Msh-Shield-Data` 风控头才能通过图片审核。
 9. **删除类无返回体**，成功即 200 空体。
 10. **R8 混淆**：proto 类名被混淆，字段名保留于 descriptor，枚举类型名被剥离（按前缀推断）。
