@@ -23,14 +23,13 @@ slug: believe-yourself-or-robot
 ## 起因
 
 2026年12月22日，冬至。当日Bing必应每日壁纸是北京颐和园的十七孔桥。
-
-1[七孔桥](https://www.kimi.com/apiv2-files/sign-obj/kimi-fs%2Ffiles%2Fblob%2F9ac58426df81a96289034ff81dcdcd905c43b6837a598867e380e549417649ba?filename=Administer%E5%9C%A82026%E5%B9%B412%E6%9C%8822%E6%97%A521%E6%97%B639%E5%88%8643%E7%A7%92%E4%BD%BF%E7%94%A8%E2%80%9CGOOSEPC%E2%80%9D%E6%88%AA%E5%9B%BE.png&sig=ICoX3lKDyf8HO32BwqnEnpEJrWZCz90KVzx_hc0ThAk=&t=o)
+![七孔桥](https://kimi-file.moonshot.cn/kimi-fs/files/blob/community/9ac58426df81a96289034ff81dcdcd905c43b6837a598867e380e549417649ba?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1)
 从截图中我们可以看到，必应官网和Bing Snap均显示的是`七孔桥`。由于本人长期相信AI与程序，认为其不可能出错，潜意识强行将十七孔桥的十字给抹除了。然后我还兴致勃勃地对老冯说："哎，今天的壁纸是七孔桥！"老冯："这是哪啊？"我："七孔桥啊？北京那个。"老冯："那不十七孔桥吗？天天就信你那AI。"~~老冯不是那种80岁老太太啥都不懂的~~
 
 ## 随想
 
 后来我在必应官网找到了那张壁纸，跳转到了使用必应搜索冬至页面。还送我一波大蒜辣椒雨。
-![嘲讽我呢？](https://www.kimi.com/apiv2-files/sign-obj/kimi-fs%2Ffiles%2Fblob%2F1f0b295dab9e7d8c5434e49ea8749f2bc04ea886fe7da72e21c76fffb7a2cb1f?filename=Administer%E5%9C%A82026%E5%B9%B412%E6%9C%8822%E6%97%A521%E6%97%B640%E5%88%8645%E7%A7%92%E4%BD%BF%E7%94%A8%E2%80%9CGOOSEPC%E2%80%9D%E6%88%AA%E5%9B%BE.png&sig=Se138nCx5rp1qnM2cvwhOcCYwBBsc80FN5dw_PdGnU4=&t=o)
+![嘲讽我呢？](https://kimi-file.moonshot.cn/kimi-fs/files/blob/community/1f0b295dab9e7d8c5434e49ea8749f2bc04ea886fe7da72e21c76fffb7a2cb1f?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1)
 
 好吧，确实是十七孔桥。其实自己早知道那是十七孔桥，但是过于相信必应，却改变了自己的认知。
 
